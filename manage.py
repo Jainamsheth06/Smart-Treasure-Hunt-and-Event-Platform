@@ -31,7 +31,7 @@ def main():
     if len(sys.argv) == 2 and sys.argv[1] == 'runserver':
         sys.argv.append('127.0.0.1:8080')
         print("\n" + "="*62)
-        print("  🚀 AegisEvents Platform Starting...")
+        print("  🚀 Smart Event Platform Starting...")
         print("  🌐 Access URL: http://127.0.0.1:8080/")
         print("="*62 + "\n")
 

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}AegisEvents - Unified Event Platform & Smart Treasure Hunt{% endblock %}</title>
+    <title>{% block title %}Smart Event - Unified Event Platform & Treasure Hunt{% endblock %}</title>
     <!-- Modern Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,16 +19,15 @@
 <body>
     <!-- Mobile Left Slide-out Sidebar Drawer & Backdrop -->
     <div id="mobileDrawerBackdrop" class="drawer-backdrop" onclick="toggleMobileDrawer(false)"></div>
-    <aside id="mobileDrawer" class="mobile-drawer" aria-label="Mobile Navigation">
+    <aside id="mobileDrawer" class="mobile-drawer" aria-label="Mobile Menu">
         <div class="drawer-header">
             <a href="{% url 'events:catalog' %}" class="nav-brand" style="text-decoration: none;">
                 <div class="brand-icon"><i class="ri-compass-3-fill"></i></div>
                 <div class="brand-text">
-                    <span class="brand-title">Aegis<span>Events</span></span>
-                    <span class="brand-subtitle">Navigation</span>
+                    <span class="brand-title">Smart <span>Event</span></span>
                 </div>
             </a>
-            <button id="closeDrawerBtn" class="drawer-close-btn" onclick="toggleMobileDrawer(false)" aria-label="Close Navigation">
+            <button id="closeDrawerBtn" class="drawer-close-btn" onclick="toggleMobileDrawer(false)" aria-label="Close Menu">
                 <i class="ri-close-line"></i>
             </button>
         </div>
@@ -54,7 +53,7 @@
         {% endif %}
 
         <div class="drawer-nav">
-            <div class="drawer-section-title">Navigation</div>
+            <div class="drawer-section-title">Explore</div>
             <a href="{% url 'events:catalog' %}" class="drawer-link"><i class="ri-calendar-event-line"></i> Explore Events</a>
             
             {% if user.is_authenticated %}
@@ -93,8 +92,8 @@
                 <a href="{% url 'events:catalog' %}" class="nav-brand">
                     <div class="brand-icon"><i class="ri-compass-3-fill"></i></div>
                     <div class="brand-text">
-                        <span class="brand-title">Aegis<span>Events</span></span>
-                        <span class="brand-subtitle">Unified Event & Hunt</span>
+                        <span class="brand-title">Smart <span>Event</span></span>
+                        <span class="brand-subtitle">Platform & Hunt</span>
                     </div>
                 </a>
             </div>

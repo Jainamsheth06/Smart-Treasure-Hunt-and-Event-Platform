@@ -16,7 +16,7 @@ def send_ticket_email(registration):
     qr_img_url = f"https://api.qrserver.com/v1/create-qr-code/?size=250x250&data={ticket_code}"
 
     subject = f"Official Entry Pass: {event.title} ({ticket_code})"
-    from_email = getattr(settings, 'DEFAULT_FROM_EMAIL', 'AegisEvents <jainamsheth.2156@gmail.com>')
+    from_email = getattr(settings, 'DEFAULT_FROM_EMAIL', 'Smart Event <jainamsheth.2156@gmail.com>')
     to = [recipient_email]
 
     text_content = f"Your admission pass for {event.title} is confirmed. Ticket Code: {ticket_code}."
@@ -26,7 +26,7 @@ def send_ticket_email(registration):
         <div style="text-align: center; margin-bottom: 20px;">
             <span style="background: rgba(99, 102, 241, 0.2); color: #818CF8; padding: 4px 12px; border-radius: 99px; font-size: 11px; font-weight: bold; letter-spacing: 1px;">OFFICIAL ENTRY PASS</span>
             <h2 style="color: #FFFFFF; margin: 10px 0 4px; font-size: 22px;">{event.title}</h2>
-            <p style="color: #94A3B8; font-size: 13px; margin: 0;">AegisEvents Unified Platform</p>
+            <p style="color: #94A3B8; font-size: 13px; margin: 0;">Smart Event Unified Platform</p>
         </div>
         
         <div style="background: #131B2E; padding: 20px; border-radius: 10px; margin: 20px 0; text-align: center; border: 1px dashed #334155;">
@@ -48,7 +48,7 @@ def send_ticket_email(registration):
         </table>
 
         <div style="margin-top: 25px; padding-top: 15px; border-top: 1px solid #1E293B; text-align: center; font-size: 11px; color: #64748B;">
-            Sent via AegisEvents Platform • Host: {settings.EMAIL_HOST_USER}
+            Sent via Smart Event Platform • Host: {settings.EMAIL_HOST_USER}
         </div>
     </div>
     """
@@ -71,18 +71,18 @@ def send_welcome_email(user):
     if not recipient_email:
         return False
 
-    subject = "Welcome to AegisEvents Platform"
-    from_email = getattr(settings, 'DEFAULT_FROM_EMAIL', 'AegisEvents <jainamsheth.2156@gmail.com>')
+    subject = "Welcome to Smart Event Platform"
+    from_email = getattr(settings, 'DEFAULT_FROM_EMAIL', 'Smart Event <jainamsheth.2156@gmail.com>')
     to = [recipient_email]
 
-    text_content = f"Welcome aboard, {user.username}! Your AegisEvents account has been successfully created."
+    text_content = f"Welcome aboard, {user.username}! Your Smart Event account has been successfully created."
     role_display = user.profile.get_role_display() if hasattr(user, 'profile') else 'Participant'
 
     html_content = f"""
     <div style="font-family: -apple-system, BlinkMacSystemFont, Arial, sans-serif; background: #0B0F19; color: #F8FAFC; padding: 30px; border-radius: 14px; max-width: 520px; margin: auto; border: 1px solid #1E293B;">
         <div style="text-align: center; margin-bottom: 20px;">
             <div style="width: 50px; height: 50px; background: linear-gradient(135deg, #6366F1, #06B6D4); border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; font-weight: bold; color: white; line-height: 50px; text-align: center; margin: 0 auto 12px; letter-spacing: 1px;">AE</div>
-            <h2 style="color: #FFFFFF; margin: 0 0 6px; font-size: 24px;">Welcome to AegisEvents</h2>
+            <h2 style="color: #FFFFFF; margin: 0 0 6px; font-size: 24px;">Welcome to Smart Event</h2>
             <p style="color: #94A3B8; font-size: 14px; margin: 0;">Your Account is Activated</p>
         </div>
 
@@ -91,7 +91,7 @@ def send_welcome_email(user):
                 Hello <strong>{user.get_full_name() or user.username}</strong>,
             </p>
             <p style="color: #94A3B8; font-size: 13px; line-height: 1.6;">
-                Thank you for creating an account on AegisEvents. You can now explore live events, claim entry passes, and participate in GPS-geofenced Smart Treasure Hunts with encrypted QR codes.
+                Thank you for creating an account on Smart Event. You can now explore live events, claim entry passes, and participate in GPS-geofenced Smart Treasure Hunts with encrypted QR codes.
             </p>
             <div style="margin-top: 15px; padding-top: 15px; border-top: 1px dashed #334155; font-size: 13px; color: #A5B4FC;">
                 <strong>Username:</strong> {user.username}<br>
@@ -106,7 +106,7 @@ def send_welcome_email(user):
         </div>
 
         <div style="margin-top: 25px; padding-top: 15px; border-top: 1px solid #1E293B; text-align: center; font-size: 11px; color: #64748B;">
-            Sent by AegisEvents Platform • Host: {settings.EMAIL_HOST_USER}
+            Sent by Smart Event Platform • Host: {settings.EMAIL_HOST_USER}
         </div>
     </div>
     """
@@ -131,18 +131,18 @@ def send_verification_otp_email(user, otp_code):
     if not recipient_email:
         return False
 
-    subject = f"Your AegisEvents Verification Code: {otp_code}"
-    from_email = getattr(settings, 'DEFAULT_FROM_EMAIL', 'AegisEvents <jainamsheth.2156@gmail.com>')
+    subject = f"Your Smart Event Verification Code: {otp_code}"
+    from_email = getattr(settings, 'DEFAULT_FROM_EMAIL', 'Smart Event <jainamsheth.2156@gmail.com>')
     to = [recipient_email]
 
-    text_content = f"Your AegisEvents email verification code is: {otp_code}. Valid for 10 minutes."
+    text_content = f"Your Smart Event email verification code is: {otp_code}. Valid for 10 minutes."
 
     html_content = f"""
     <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #0B0F19; color: #F8FAFC; padding: 32px; border-radius: 14px; max-width: 500px; margin: auto; border: 1px solid #1E293B;">
         <div style="text-align: center; margin-bottom: 24px;">
             <div style="width: 48px; height: 48px; background: linear-gradient(135deg, #6366F1, #06B6D4); border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 800; color: white; line-height: 48px; text-align: center; margin: 0 auto 12px; letter-spacing: 1px;">AE</div>
             <h2 style="color: #FFFFFF; margin: 0 0 6px; font-size: 22px; font-weight: 700;">Verify Your Email Address</h2>
-            <p style="color: #94A3B8; font-size: 13px; margin: 0;">AegisEvents Account Security</p>
+            <p style="color: #94A3B8; font-size: 13px; margin: 0;">Smart Event Account Security</p>
         </div>
 
         <div style="background: #131B2E; padding: 24px; border-radius: 12px; margin: 20px 0; border: 1px solid #1E293B; text-align: center;">
@@ -160,7 +160,7 @@ def send_verification_otp_email(user, otp_code):
         </div>
 
         <div style="margin-top: 25px; padding-top: 15px; border-top: 1px solid #1E293B; text-align: center; font-size: 11px; color: #64748B;">
-            AegisEvents Security Service • Delivered via SMTP: {settings.EMAIL_HOST_USER}
+            Smart Event Security Service • Delivered via SMTP: {settings.EMAIL_HOST_USER}
         </div>
     </div>
     """
