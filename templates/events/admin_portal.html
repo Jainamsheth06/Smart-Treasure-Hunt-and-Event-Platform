@@ -99,13 +99,13 @@
         <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.5rem;">
             <div style="display: flex; justify-content: space-between; align-items: flex-start;">
                 <div>
-                    <div style="color: var(--text-muted); font-size: 0.78rem; text-transform: uppercase;">Total Revenue (INR / USD)</div>
+                    <div style="color: var(--text-muted); font-size: 0.78rem; text-transform: uppercase;">Total Revenue (INR)</div>
                     <div style="font-size: 2rem; font-weight: 800; margin-top: 4px; color: #FBBF24;">
-                        ${{ total_revenue }}
+                        ₹{{ total_revenue }}
                     </div>
                 </div>
                 <div style="width: 40px; height: 40px; border-radius: 8px; background: rgba(245, 158, 11, 0.15); display: flex; align-items: center; justify-content: center; color: #F59E0B;">
-                    <i class="ri-money-dollar-circle-line" style="font-size: 1.25rem;"></i>
+                    <i class="ri-money-rupee-circle-line" style="font-size: 1.25rem;"></i>
                 </div>
             </div>
             <div style="margin-top: 0.85rem; padding-top: 0.75rem; border-top: 1px solid rgba(255, 255, 255, 0.05); font-size: 0.78rem; color: var(--text-secondary);">
@@ -155,7 +155,7 @@
                                 </td>
                                 <td style="padding: 0.9rem 0.75rem;">
                                     {% if ev.is_paid %}
-                                        <span style="color: #6EE7B7; font-weight: 700;">${{ ev.price }}</span>
+                                        <span style="color: #6EE7B7; font-weight: 700;">₹{{ ev.price }}</span>
                                     {% else %}
                                         <span style="color: #93C5FD; font-weight: 700;">FREE</span>
                                     {% endif %}
@@ -204,7 +204,7 @@
                             </div>
                             <div style="text-align: right;">
                                 <div style="font-weight: 700; color: #6EE7B7; font-size: 0.95rem;">
-                                    ${{ txn.amount }}
+                                    ₹{{ txn.amount }}
                                 </div>
                                 <span style="font-size: 0.7rem; color: #10B981; text-transform: uppercase;">
                                     {{ txn.status }}

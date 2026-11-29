@@ -58,7 +58,7 @@
 
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border-color);">
                     <span style="font-weight: 600;">Total Amount</span>
-                    <span style="font-family: 'Space Grotesk', sans-serif; font-size: 1.5rem; font-weight: 800; color: var(--accent-cyan);">${{ event.price }}</span>
+                    <span style="font-family: 'Space Grotesk', sans-serif; font-size: 1.5rem; font-weight: 800; color: var(--accent-cyan);">₹{{ event.price }}</span>
                 </div>
             </div>
 
@@ -96,7 +96,7 @@
                     </div>
 
                     <button type="button" id="btnPay" onclick="handlePaymentSubmit()" class="btn btn-primary" style="width: 100%; font-size: 1rem; padding: 0.85rem;">
-                        <i class="ri-lock-fill"></i> Pay ${{ event.price }} & Book Pass
+                        <i class="ri-lock-fill"></i> Pay ₹{{ event.price }} & Book Pass
                     </button>
                 </div>
             </form>

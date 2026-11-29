@@ -213,7 +213,7 @@
                                     <div>
                                         <div style="font-weight: 700; font-size: 0.92rem;">{{ ev.title }}</div>
                                         <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">
-                                            {{ ev.get_category_display }} • {% if ev.is_paid %}${{ ev.price }}{% else %}FREE{% endif %}
+                                            {{ ev.get_category_display }} • {% if ev.is_paid %}₹{{ ev.price }}{% else %}FREE{% endif %}
                                         </div>
                                     </div>
                                     <div style="display: flex; gap: 0.4rem;">

@@ -57,7 +57,7 @@
             <div class="card-banner" style="background-image: url('{{ event.banner_url }}');">
                 <span class="card-badge"><i class="ri-price-tag-3-line"></i> {{ event.get_category_display }}</span>
                 {% if event.is_paid %}
-                    <span class="card-price">${{ event.price }}</span>
+                    <span class="card-price">₹{{ event.price }}</span>
                 {% else %}
                     <span class="card-price free">FREE</span>
                 {% endif %}

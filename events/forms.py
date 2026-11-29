@@ -33,7 +33,7 @@ class EventForm(forms.ModelForm):
             'is_active': forms.CheckboxInput(attrs={'class': 'form-checkbox', 'checked': True}),
         }
         help_texts = {
-            'price': 'Set ticket price in USD / INR. If FREE, check remains unchecked and price will be 0.00.',
+            'price': 'Set ticket price in ₹ INR. If FREE, check remains unchecked and price will be 0.00.',
             'category': 'Organizers can categorize events into Hackathons, Treasure Hunts, Workshops, etc.',
         }
 

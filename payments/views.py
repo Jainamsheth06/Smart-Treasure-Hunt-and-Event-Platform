@@ -108,7 +108,7 @@ def process_payment_view(request, event_slug):
         transaction_id=tx_id,
         provider=provider,
         amount=event.price,
-        currency='INR' if provider == 'razorpay' else 'USD',
+        currency='INR',
         status='success',
         gateway_response=gateway_resp
     )

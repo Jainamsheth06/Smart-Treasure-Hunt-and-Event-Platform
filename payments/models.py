@@ -21,7 +21,7 @@ class PaymentTransaction(models.Model):
     transaction_id = models.CharField(max_length=64, unique=True)
     provider = models.CharField(max_length=20, choices=GATEWAY_CHOICES, default='mock')
     amount = models.DecimalField(max_digits=8, decimal_places=2)
-    currency = models.CharField(max_length=10, default='USD')
+    currency = models.CharField(max_length=10, default='INR')
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='initiated')
     gateway_response = models.TextField(blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)

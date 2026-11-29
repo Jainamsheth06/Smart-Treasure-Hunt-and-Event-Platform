@@ -23,7 +23,7 @@
 
                 <div style="text-align: right;">
                     {% if event.is_paid %}
-                        <div style="font-size: 2rem; font-weight: 800; color: var(--accent-cyan); font-family: 'Space Grotesk', sans-serif;">${{ event.price }}</div>
+                        <div style="font-size: 2rem; font-weight: 800; color: var(--accent-cyan); font-family: 'Space Grotesk', sans-serif;">₹{{ event.price }}</div>
                         <div style="font-size: 0.8rem; color: var(--text-muted);">Standard Entry Pass</div>
                     {% else %}
                         <div style="font-size: 2rem; font-weight: 800; color: var(--accent-emerald); font-family: 'Space Grotesk', sans-serif;">FREE</div>
@@ -129,7 +129,7 @@
                                 {% if event.is_sold_out %}
                                     Event Sold Out
                                 {% elif event.is_paid %}
-                                    <i class="ri-bank-card-line"></i> Buy Pass (${{ event.price }})
+                                    <i class="ri-bank-card-line"></i> Buy Pass (₹{{ event.price }})
                                 {% else %}
                                     <i class="ri-ticket-line"></i> Claim Free Pass
                                 {% endif %}
