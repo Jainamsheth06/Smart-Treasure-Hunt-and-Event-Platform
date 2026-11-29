@@ -62,7 +62,6 @@
                     <a href="{% url 'events:manage_events' %}" class="drawer-link"><i class="ri-settings-4-line"></i> Manage Events</a>
                     <a href="{% url 'events:create_event' %}" class="drawer-link drawer-link-emerald"><i class="ri-add-line"></i> + Create Event</a>
                     <a href="{% url 'events:checkin_scanner' %}" class="drawer-link"><i class="ri-qr-scan-2-line"></i> Gate Scanner</a>
-                    <a href="/admin/" target="_blank" class="drawer-link"><i class="ri-terminal-box-line"></i> Django Admin</a>
                 {% elif user.profile.role == 'organizer' %}
                     <a href="{% url 'events:manage_events' %}" class="drawer-link drawer-link-cyan"><i class="ri-dashboard-line"></i> Organizer Hub</a>
                     <a href="{% url 'events:create_event' %}" class="drawer-link drawer-link-cyan"><i class="ri-add-line"></i> + Create Event</a>

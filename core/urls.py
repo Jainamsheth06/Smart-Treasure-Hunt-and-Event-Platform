@@ -6,7 +6,7 @@ from django.http import HttpResponse
 
 urlpatterns = [
     path('favicon.ico', lambda request: HttpResponse(status=204)),
-    path('admin/', admin.site.urls),
+    path('developer/', admin.site.urls),
     path('accounts/', include('accounts.urls')),
     path('', include('events.urls')),
     path('payments/', include('payments.urls')),
