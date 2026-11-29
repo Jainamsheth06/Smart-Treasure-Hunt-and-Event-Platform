@@ -26,9 +26,8 @@ mysql_data/
 *.swp
 *.swo
 
-# Media & Static collection
+# Media collection
 /media/
-/staticfiles/
 
 # Logs & temp
 *.log
