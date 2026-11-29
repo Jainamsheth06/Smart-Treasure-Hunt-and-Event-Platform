@@ -5,16 +5,8 @@
 [![PostgreSQL](https://img.shields.io/badge/Database-Supabase%20PostgreSQL%2017-336791.svg)](https://supabase.com)
 [![License](https://img.shields.io/badge/License-MIT-purple.svg)](LICENSE)
 
-An advanced, cloud-native event management, ticketing, and interactive GPS-geofenced treasure hunt platform built with Python 3.13, Django 6.1, Supabase Cloud (PostgreSQL 17), Apple-inspired glassmorphism UI, Razorpay payment gateway, and automated QR ticket dispatching via Gmail SMTP.
+Ja@#020106
 
----
-
-## Final Year Project Highlights
-
-- **Project Title:** Smart-Treasure-Hunt-and-Event-Platform: Cloud-Native Event Management and Autonomous Geofenced Treasure Hunt Engine
-- **Core Domain:** Full-Stack Web Architecture, Spatial Computing & Geofencing, Cryptographic Verification, Role-Based Access Control (RBAC).
-
----
 
 ## Key Features
 
@@ -114,3 +106,4 @@ Open [http://127.0.0.1:8080/](http://127.0.0.1:8080/) in your browser.
 
 ## Author
 Developed by **[Jainam Sheth](https://github.com/Jainamsheth06)**
+"# Smart-Treasure-Hunt-and-Event-Platform" 
