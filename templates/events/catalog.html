@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% block title %}Events Catalog - AegisEvents{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="hero">
+    <div class="hero-glow"></div>
+    <div class="hero-badge"><i class="ri-fire-fill"></i> Next-Gen Event Platform & Smart Treasure Hunt</div>
+    <h1 class="hero-title">Discover Events & Unlock <span>Adventure Hunts</span></h1>
+    <p class="hero-description">
+        Experience unified event ticketing with instant QR entry passes, alongside geofenced real-world treasure hunts with GPS navigation and live competitive leaderboards.
+    </p>
+
+    <div class="hero-stats">
+        <div>
+            <div class="stat-num">100%</div>
+            <div class="stat-label">Real-time GPS Sync</div>
+        </div>
+        <div>
+            <div class="stat-num">QR Pass</div>
+            <div class="stat-label">Gate Verification</div>
+        </div>
+        <div>
+            <div class="stat-num">Live</div>
+            <div class="stat-label">Dynamic Leaderboard</div>
+        </div>
+    </div>
+</div>
+
+<!-- Filter & Search Toolbar -->
+<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem;">
+    <!-- Category Pills -->
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+        <a href="{% url 'events:catalog' %}" class="btn {% if not selected_category %}btn-primary{% else %}btn-outline{% endif %} btn-sm">All Events</a>
+        {% for cat_key, cat_name in categories %}
+            <a href="{% url 'events:catalog' %}?category={{ cat_key }}{% if search_query %}&search={{ search_query }}{% endif %}" 
+               class="btn {% if selected_category == cat_key %}btn-primary{% else %}btn-outline{% endif %} btn-sm">
+                {{ cat_name }}
+            </a>
+        {% endfor %}
+    </div>
+
+    <!-- Search Form -->
+    <form method="GET" action="{% url 'events:catalog' %}" style="display: flex; gap: 0.5rem; min-width: 280px;">
+        {% if selected_category %}
+            <input type="hidden" name="category" value="{{ selected_category }}">
+        {% endif %}
+        <input type="text" name="search" value="{{ search_query }}" placeholder="Search events, venues..." class="form-input" style="padding: 0.5rem 0.85rem; font-size: 0.88rem;">
+        <button type="submit" class="btn btn-outline btn-sm"><i class="ri-search-line"></i></button>
+    </form>
+</div>
+
+<!-- Events Grid -->
+<div class="grid-events">
+    {% for event in events %}
+        <div class="card">
+            <div class="card-banner" style="background-image: url('{{ event.banner_url }}');">
+                <span class="card-badge"><i class="ri-price-tag-3-line"></i> {{ event.get_category_display }}</span>
+                {% if event.is_paid %}
+                    <span class="card-price">${{ event.price }}</span>
+                {% else %}
+                    <span class="card-price free">FREE</span>
+                {% endif %}
+            </div>
+            
+            <div class="card-body">
+                <h3 class="card-title">{{ event.title }}</h3>
+                <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.5; margin-bottom: 0.75rem;">
+                    {{ event.description|truncatewords:20 }}
+                </p>
+
+                <div class="card-meta">
+                    <div class="card-meta-item">
+                        <i class="ri-map-pin-line"></i>
+                        <span>{{ event.location_name }}</span>
+                    </div>
+                    <div class="card-meta-item">
+                        <i class="ri-calendar-line"></i>
+                        <span>{{ event.start_time|date:"M d, Y • h:i A" }}</span>
+                    </div>
+                    <div class="card-meta-item">
+                        <i class="ri-team-line"></i>
+                        <span>{{ event.remaining_seats }} spots remaining</span>
+                    </div>
+                </div>
+
+                <div class="card-footer">
+                    {% if event.hunt %}
+                        <a href="{% url 'hunt:dashboard' hunt_id=event.hunt.id %}" class="btn btn-accent btn-sm">
+                            <i class="ri-compass-3-line"></i> Launch Hunt
+                        </a>
+                    {% endif %}
+                    
+                    {% if event.id in user_reg_event_ids %}
+                        <a href="{% url 'events:detail' slug=event.slug %}" class="btn btn-outline btn-sm" style="border-color: var(--accent-emerald); color: var(--accent-emerald);">
+                            <i class="ri-check-line"></i> Registered
+                        </a>
+                    {% else %}
+                        <a href="{% url 'events:detail' slug=event.slug %}" class="btn btn-primary btn-sm">
+                            View Pass <i class="ri-arrow-right-line"></i>
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div style="grid-column: 1 / -1; text-align: center; padding: 4rem 1rem; background: var(--bg-card); border-radius: var(--radius-lg); border: 1px dashed var(--border-color);">
+            <i class="ri-calendar-close-line" style="font-size: 3rem; color: var(--text-muted);"></i>
+            <h3 style="margin-top: 1rem;">No events found</h3>
+            <p style="color: var(--text-secondary); font-size: 0.92rem; margin-top: 0.5rem;">Try selecting another category or clear your search filter.</p>
+            <a href="{% url 'events:catalog' %}" class="btn btn-primary btn-sm" style="margin-top: 1.25rem;">View All Events</a>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

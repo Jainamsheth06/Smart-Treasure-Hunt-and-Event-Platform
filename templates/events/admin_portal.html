@@ -1,0 +1,226 @@
+{% extends 'base.html' %}
+{% block title %}Superuser Command Center - AegisEvents{% endblock %}
+
+{% block content %}
+<div style="max-width: 1200px; margin: 0 auto; padding-bottom: 3rem;">
+    
+    <!-- Top Header Banner -->
+    <div style="background: linear-gradient(135deg, rgba(79, 70, 229, 0.15), rgba(245, 158, 11, 0.12)); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: var(--radius-lg); padding: 2rem; margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem;">
+        <div>
+            <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem;">
+                <span style="background: #F59E0B; color: #111827; padding: 0.2rem 0.65rem; border-radius: 9999px; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;">
+                    Superuser Access
+                </span>
+                <span style="color: var(--text-muted); font-size: 0.85rem;">Platform Master Console</span>
+            </div>
+            <h1 style="font-family: 'Space Grotesk', sans-serif; font-size: 2.2rem; font-weight: 800; line-height: 1.2;">
+                Admin & Superuser Control Room
+            </h1>
+            <p style="color: var(--text-secondary); font-size: 0.95rem; margin-top: 6px; max-width: 650px;">
+                Complete oversight across all organizers, participant registrations, ticket pricing policies, payments, and smart treasure hunts.
+            </p>
+        </div>
+
+        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+            <a href="/admin/" target="_blank" class="btn btn-primary" style="background: #F59E0B; border-color: #F59E0B; color: #111827; font-weight: 700;">
+                <i class="ri-shield-flash-line"></i> Open Django Admin
+            </a>
+            <a href="{% url 'events:manage_events' %}" class="btn btn-secondary">
+                <i class="ri-calendar-event-line"></i> Manage All Events
+            </a>
+            <a href="{% url 'events:create_event' %}" class="btn btn-outline">
+                <i class="ri-add-circle-line"></i> New Event
+            </a>
+        </div>
+    </div>
+
+    <!-- Metric Cards Grid -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.25rem; margin-bottom: 2rem;">
+        
+        <!-- Total Users by Role -->
+        <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.5rem;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                <div>
+                    <div style="color: var(--text-muted); font-size: 0.78rem; text-transform: uppercase;">Total Users</div>
+                    <div style="font-size: 2rem; font-weight: 800; margin-top: 4px; color: var(--text-primary);">
+                        {{ total_users }}
+                    </div>
+                </div>
+                <div style="width: 40px; height: 40px; border-radius: 8px; background: rgba(99, 102, 241, 0.15); display: flex; align-items: center; justify-content: center; color: var(--accent-indigo);">
+                    <i class="ri-user-3-line" style="font-size: 1.25rem;"></i>
+                </div>
+            </div>
+            <div style="margin-top: 0.85rem; padding-top: 0.75rem; border-top: 1px solid rgba(255, 255, 255, 0.05); font-size: 0.78rem; color: var(--text-secondary); display: flex; gap: 0.75rem;">
+                <span><strong style="color: #6EE7B7;">{{ role_counts.participant }}</strong> Participants</span>
+                <span>•</span>
+                <span><strong style="color: var(--accent-cyan);">{{ role_counts.organizer }}</strong> Organizers</span>
+                <span>•</span>
+                <span><strong style="color: #FBBF24;">{{ role_counts.admin }}</strong> Admins</span>
+            </div>
+        </div>
+
+        <!-- Total Events -->
+        <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.5rem;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                <div>
+                    <div style="color: var(--text-muted); font-size: 0.78rem; text-transform: uppercase;">Events Hosted</div>
+                    <div style="font-size: 2rem; font-weight: 800; margin-top: 4px; color: var(--accent-cyan);">
+                        {{ total_events }}
+                    </div>
+                </div>
+                <div style="width: 40px; height: 40px; border-radius: 8px; background: rgba(6, 182, 212, 0.15); display: flex; align-items: center; justify-content: center; color: var(--accent-cyan);">
+                    <i class="ri-calendar-check-line" style="font-size: 1.25rem;"></i>
+                </div>
+            </div>
+            <div style="margin-top: 0.85rem; padding-top: 0.75rem; border-top: 1px solid rgba(255, 255, 255, 0.05); font-size: 0.78rem; color: var(--text-secondary);">
+                <strong style="color: #6EE7B7;">{{ active_events }}</strong> Active in Catalog • {{ total_hunts }} Treasure Hunt Arenas
+            </div>
+        </div>
+
+        <!-- Total Registrations -->
+        <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.5rem;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                <div>
+                    <div style="color: var(--text-muted); font-size: 0.78rem; text-transform: uppercase;">Ticket Passes Issued</div>
+                    <div style="font-size: 2rem; font-weight: 800; margin-top: 4px; color: #6EE7B7;">
+                        {{ total_registrations }}
+                    </div>
+                </div>
+                <div style="width: 40px; height: 40px; border-radius: 8px; background: rgba(16, 185, 129, 0.15); display: flex; align-items: center; justify-content: center; color: #10B981;">
+                    <i class="ri-ticket-2-line" style="font-size: 1.25rem;"></i>
+                </div>
+            </div>
+            <div style="margin-top: 0.85rem; padding-top: 0.75rem; border-top: 1px solid rgba(255, 255, 255, 0.05); font-size: 0.78rem; color: var(--text-secondary);">
+                <strong style="color: #6EE7B7;">{{ checked_in_registrations }}</strong> QR passes verified at admission gates
+            </div>
+        </div>
+
+        <!-- Total Revenue -->
+        <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.5rem;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                <div>
+                    <div style="color: var(--text-muted); font-size: 0.78rem; text-transform: uppercase;">Total Revenue (INR / USD)</div>
+                    <div style="font-size: 2rem; font-weight: 800; margin-top: 4px; color: #FBBF24;">
+                        ${{ total_revenue }}
+                    </div>
+                </div>
+                <div style="width: 40px; height: 40px; border-radius: 8px; background: rgba(245, 158, 11, 0.15); display: flex; align-items: center; justify-content: center; color: #F59E0B;">
+                    <i class="ri-money-dollar-circle-line" style="font-size: 1.25rem;"></i>
+                </div>
+            </div>
+            <div style="margin-top: 0.85rem; padding-top: 0.75rem; border-top: 1px solid rgba(255, 255, 255, 0.05); font-size: 0.78rem; color: var(--text-secondary);">
+                Settled through Razorpay & Simulator
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Two-Column Layout: Events Control & Recent Payments -->
+    <div style="display: grid; grid-template-columns: 1.4fr 1fr; gap: 2rem; margin-bottom: 2rem;">
+        
+        <!-- Left: All Events with Admin Control -->
+        <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); overflow: hidden;">
+            <div style="padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
+                <h3 style="font-size: 1.15rem; font-weight: 700;">
+                    <i class="ri-folder-shield-2-line" style="color: #FBBF24;"></i> All Platform Events
+                </h3>
+                <a href="{% url 'events:manage_events' %}" style="font-size: 0.82rem; color: var(--accent-cyan); text-decoration: none;">
+                    View All →
+                </a>
+            </div>
+
+            <div style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse; font-size: 0.88rem; text-align: left;">
+                    <thead>
+                        <tr style="background: rgba(255, 255, 255, 0.02); border-bottom: 1px solid var(--border-color); color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase;">
+                            <th style="padding: 0.85rem 1.25rem;">Event</th>
+                            <th style="padding: 0.85rem 0.75rem;">Price</th>
+                            <th style="padding: 0.85rem 0.75rem;">Capacity</th>
+                            <th style="padding: 0.85rem 0.75rem;">Host</th>
+                            <th style="padding: 0.85rem 1.25rem; text-align: right;">Admin Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ev in all_events %}
+                            <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.04);">
+                                <td style="padding: 0.9rem 1.25rem;">
+                                    <div style="font-weight: 700; color: var(--text-primary);">
+                                        <a href="{% url 'events:detail' slug=ev.slug %}" style="color: inherit; text-decoration: none;">
+                                            {{ ev.title|truncatechars:28 }}
+                                        </a>
+                                    </div>
+                                    <div style="font-size: 0.75rem; color: var(--text-muted);">
+                                        {{ ev.get_category_display }}
+                                    </div>
+                                </td>
+                                <td style="padding: 0.9rem 0.75rem;">
+                                    {% if ev.is_paid %}
+                                        <span style="color: #6EE7B7; font-weight: 700;">${{ ev.price }}</span>
+                                    {% else %}
+                                        <span style="color: #93C5FD; font-weight: 700;">FREE</span>
+                                    {% endif %}
+                                </td>
+                                <td style="padding: 0.9rem 0.75rem; font-size: 0.82rem;">
+                                    {{ ev.registered_count }} / {{ ev.capacity }}
+                                </td>
+                                <td style="padding: 0.9rem 0.75rem; font-size: 0.8rem; color: var(--text-secondary);">
+                                    {{ ev.created_by.username|default:"Admin" }}
+                                </td>
+                                <td style="padding: 0.9rem 1.25rem; text-align: right;">
+                                    <a href="{% url 'events:edit_event' slug=ev.slug %}" class="btn btn-outline btn-sm" style="padding: 0.2rem 0.5rem; font-size: 0.75rem;">
+                                        Edit
+                                    </a>
+                                    <a href="{% url 'events:event_attendees' slug=ev.slug %}" class="btn btn-secondary btn-sm" style="padding: 0.2rem 0.5rem; font-size: 0.75rem;">
+                                        Roster
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Right: Recent Payment Transactions -->
+        <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); overflow: hidden;">
+            <div style="padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border-color);">
+                <h3 style="font-size: 1.15rem; font-weight: 700;">
+                    <i class="ri-bank-card-2-line" style="color: #10B981;"></i> Recent Transactions
+                </h3>
+            </div>
+
+            {% if recent_transactions %}
+                <div style="padding: 1rem 1.25rem; display: flex; flex-direction: column; gap: 0.75rem;">
+                    {% for txn in recent_transactions %}
+                        <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 0.75rem 1rem; display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <div style="font-weight: 700; font-size: 0.88rem;">{{ txn.user.username }}</div>
+                                <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 1px;">
+                                    {{ txn.event.title|truncatechars:22 }} • {{ txn.created_at|date:"M d, h:i A" }}
+                                </div>
+                                <div style="font-family: monospace; font-size: 0.72rem; color: var(--accent-cyan);">
+                                    {{ txn.transaction_id }}
+                                </div>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="font-weight: 700; color: #6EE7B7; font-size: 0.95rem;">
+                                    ${{ txn.amount }}
+                                </div>
+                                <span style="font-size: 0.7rem; color: #10B981; text-transform: uppercase;">
+                                    {{ txn.status }}
+                                </span>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div style="padding: 2.5rem; text-align: center; color: var(--text-muted); font-size: 0.88rem;">
+                    No payment transactions recorded yet.
+                </div>
+            {% endif %}
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

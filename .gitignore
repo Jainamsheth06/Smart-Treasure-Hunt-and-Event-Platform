@@ -1,0 +1,36 @@
+# Python virtual environment
+.env/
+env/
+venv/
+ENV/
+
+# Environment files with credentials & API keys
+.env.local
+config.env
+.env
+
+# Python cache & compiled files
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+
+# Databases & local data
+*.sqlite3
+mysql_data/
+
+# IDE & Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Media & Static collection
+/media/
+/staticfiles/
+
+# Logs & temp
+*.log
+.agents/
+skills-lock.json

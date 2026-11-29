@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+{% block title %}Gatekeeper Scanner - AegisEvents{% endblock %}
+
+{% block content %}
+<div style="max-width: 650px; margin: 1.5rem auto;">
+    <div style="text-align: center; margin-bottom: 1.5rem;">
+        <h2 style="font-family: 'Space Grotesk', sans-serif; font-size: 1.8rem; font-weight: 700;">
+            <i class="ri-qr-scan-2-line" style="color: var(--accent-cyan);"></i> Gatekeeper Ticket Scanner
+        </h2>
+        <p style="color: var(--text-secondary); font-size: 0.92rem;">
+            Scan attendee ticket QR code or manually verify ticket code at the entrance.
+        </p>
+    </div>
+
+    <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 1.75rem; box-shadow: var(--shadow-soft);">
+        <!-- Camera Scanner Area -->
+        <div id="qr-reader" style="width: 100%; border-radius: var(--radius-md); overflow: hidden; margin-bottom: 1.5rem;"></div>
+
+        <!-- Upload Image QR Option (QRServer API) -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; padding: 0.75rem 1rem; background: rgba(255, 255, 255, 0.03); border: 1px dashed var(--border-color); border-radius: var(--radius-md);">
+            <div style="font-size: 0.85rem; color: var(--text-secondary); display: flex; align-items: center; gap: 0.5rem;">
+                <i class="ri-image-add-line" style="color: var(--accent-cyan); font-size: 1.1rem;"></i>
+                <span>Or Upload Ticket QR Image:</span>
+                <span id="ticketUploadStatus" style="font-size: 0.8rem;"></span>
+            </div>
+            <input type="file" id="ticketFileInput" accept="image/*" style="display: none;" onchange="decodeTicketFile(this)">
+            <button onclick="document.getElementById('ticketFileInput').click()" class="btn btn-outline btn-sm">
+                <i class="ri-upload-2-line"></i> Select Image
+            </button>
+        </div>
+
+        <!-- Manual Input Option -->
+        <div style="display: flex; gap: 0.5rem; margin-bottom: 1.5rem;">
+            <input type="text" id="manualCode" placeholder="Enter Ticket Code (e.g., TKT-1234ABCD)" class="form-input">
+            <button onclick="verifyCode(document.getElementById('manualCode').value)" class="btn btn-primary" style="white-space: nowrap;">
+                Verify Code
+            </button>
+        </div>
+
+        <!-- Result Box -->
+        <div id="scanResult" style="display: none; padding: 1.25rem; border-radius: var(--radius-md); text-align: center;"></div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    function verifyCode(code) {
+        if (!code) return;
+        const resultDiv = document.getElementById('scanResult');
+        resultDiv.style.display = 'block';
+        resultDiv.innerHTML = '<div style="color: var(--accent-cyan);"><i class="ri-loader-4-line ri-spin"></i> Verifying ticket...</div>';
+
+        const formData = new FormData();
+        formData.append('ticket_code', code);
+        formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+
+        fetch("{% url 'events:api_verify_ticket' %}", {
+            method: 'POST',
+            body: formData
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.status === 'success') {
+                resultDiv.style.background = 'rgba(16, 185, 129, 0.15)';
+                resultDiv.style.border = '1px solid var(--accent-emerald)';
+                resultDiv.innerHTML = `
+                    <i class="ri-checkbox-circle-fill" style="color: var(--accent-emerald); font-size: 2.5rem;"></i>
+                    <h3 style="color: #6EE7B7; margin-top: 0.5rem;">Entry Granted!</h3>
+                    <p style="margin-top: 0.25rem; font-weight: 600;">${data.attendee}</p>
+                    <p style="color: var(--text-secondary); font-size: 0.85rem;">${data.event} • ${data.ticket_code}</p>
+                `;
+            } else if (data.status === 'warning') {
+                resultDiv.style.background = 'rgba(245, 158, 11, 0.15)';
+                resultDiv.style.border = '1px solid var(--accent-amber)';
+                resultDiv.innerHTML = `
+                    <i class="ri-alert-fill" style="color: var(--accent-amber); font-size: 2.5rem;"></i>
+                    <h3 style="color: #FCD34D; margin-top: 0.5rem;">Already Checked In</h3>
+                    <p style="margin-top: 0.25rem;">${data.message}</p>
+                    <p style="color: var(--text-secondary); font-size: 0.85rem;">Attendee: ${data.attendee}</p>
+                `;
+            } else {
+                resultDiv.style.background = 'rgba(244, 63, 94, 0.15)';
+                resultDiv.style.border = '1px solid var(--accent-rose)';
+                resultDiv.innerHTML = `
+                    <i class="ri-close-circle-fill" style="color: var(--accent-rose); font-size: 2.5rem;"></i>
+                    <h3 style="color: #FDA4AF; margin-top: 0.5rem;">Invalid Ticket</h3>
+                    <p style="margin-top: 0.25rem;">${data.message}</p>
+                `;
+            }
+        })
+        .catch(err => {
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = `<span style="color: var(--accent-rose);">Error connecting to validation service.</span>`;
+        });
+    }
+
+    // QRServer API Image Decoder for Tickets
+    function decodeTicketFile(input) {
+        if (!input.files || !input.files[0]) return;
+        const status = document.getElementById('ticketUploadStatus');
+        status.innerHTML = '<span style="color: var(--accent-cyan);"><i class="ri-loader-4-line ri-spin"></i> Reading via QRServer API...</span>';
+
+        const formData = new FormData();
+        formData.append('file', input.files[0]);
+
+        fetch('https://api.qrserver.com/v1/read-qr-code/', {
+            method: 'POST',
+            body: formData
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data && data[0] && data[0].symbol && data[0].symbol[0] && data[0].symbol[0].data) {
+                const code = data[0].symbol[0].data;
+                status.innerHTML = `<span style="color: var(--accent-emerald); font-weight: 600;"><i class="ri-checkbox-circle-fill"></i> Read!</span>`;
+                document.getElementById('manualCode').value = code;
+                verifyCode(code);
+            } else {
+                status.innerHTML = `<span style="color: var(--accent-rose);">No QR code detected in image</span>`;
+            }
+        })
+        .catch(() => {
+            status.innerHTML = `<span style="color: var(--accent-rose);">QRServer API Error</span>`;
+        });
+    }
+
+    // Initialize HTML5 QR Scanner
+    document.addEventListener('DOMContentLoaded', function() {
+        if (typeof Html5QrcodeScanner !== "undefined") {
+            const scanner = new Html5QrcodeScanner("qr-reader", { 
+                fps: 10, 
+                qrbox: { width: 250, height: 250 } 
+            });
+            scanner.render((decodedText) => {
+                verifyCode(decodedText);
+            }, (error) => {});
+        }
+    });
+</script>
+{% endblock %}

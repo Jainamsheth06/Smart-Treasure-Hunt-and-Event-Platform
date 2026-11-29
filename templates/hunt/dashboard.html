@@ -1,0 +1,470 @@
+{% extends 'base.html' %}
+{% block title %}Treasure Hunt - {{ hunt.title }}{% endblock %}
+
+{% block extra_head %}
+<!-- Leaflet Maps CSS & JS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<style>
+    #checkpointMap {
+        height: 200px;
+        width: 100%;
+        border-radius: var(--radius-md);
+        margin-top: 1rem;
+        border: 1px solid var(--border-color);
+        z-index: 1;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="max-width: 1100px; margin: 0 auto;">
+    
+    <!-- Top Hunt Banner & Progress -->
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
+        <div>
+            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.3rem;">
+                <span style="font-size: 0.75rem; font-weight: 700; color: var(--accent-cyan); text-transform: uppercase; letter-spacing: 1px;">
+                    <i class="ri-compass-3-fill"></i> Smart Treasure Hunt
+                </span>
+                <span style="background: rgba(255, 255, 255, 0.08); padding: 2px 8px; border-radius: var(--radius-full); font-size: 0.75rem;">
+                    {{ hunt.event.title }}
+                </span>
+            </div>
+            <h1 style="font-family: 'Space Grotesk', sans-serif; font-size: 2rem; font-weight: 700;">{{ hunt.title }}</h1>
+        </div>
+
+        <div style="display: flex; gap: 1rem; align-items: center;">
+            <div style="text-align: right;">
+                <div style="font-size: 0.8rem; color: var(--text-muted);">YOUR SCORE</div>
+                <div style="font-family: 'Space Grotesk', sans-serif; font-size: 1.6rem; font-weight: 800; color: var(--accent-amber);">
+                    {{ hunt_score.total_score }} <span style="font-size: 0.9rem; color: var(--text-muted);">PTS</span>
+                </div>
+            </div>
+            <div style="height: 40px; width: 1px; background: var(--border-color);"></div>
+            <div style="text-align: right;">
+                <div style="font-size: 0.8rem; color: var(--text-muted);">CURRENT RANK</div>
+                <div style="font-family: 'Space Grotesk', sans-serif; font-size: 1.6rem; font-weight: 800; color: var(--accent-cyan);">
+                    #{{ rank }}
+                </div>
+            </div>
+            <a href="{% url 'hunt:leaderboard' hunt_id=hunt.id %}" class="btn btn-outline btn-sm">
+                <i class="ri-trophy-line"></i> Leaderboard
+            </a>
+            <a href="{% url 'hunt:qr_sheet' hunt_id=hunt.id %}" target="_blank" class="btn btn-outline btn-sm" title="Print/View Checkpoint QR Codes for Testing">
+                <i class="ri-qr-code-line"></i> View Test QRs
+            </a>
+        </div>
+    </div>
+
+    <!-- Progress Step Bar -->
+    <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1rem 1.5rem; margin-bottom: 2rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem; font-size: 0.88rem;">
+            <span style="font-weight: 600;">Checkpoints Cleared: {{ completed_count }} / {{ total_count }}</span>
+            <span style="color: var(--accent-cyan); font-weight: 700;">
+                {% if total_count > 0 %}{% widthratio completed_count total_count 100 %}% Completed{% else %}0%{% endif %}
+            </span>
+        </div>
+        <div style="height: 10px; background: rgba(255, 255, 255, 0.08); border-radius: var(--radius-full); overflow: hidden;">
+            <div style="height: 100%; width: {% if total_count > 0 %}{% widthratio completed_count total_count 100 %}%{% else %}0%{% endif %}; background: linear-gradient(90deg, var(--primary), var(--accent-cyan)); border-radius: var(--radius-full); transition: width 0.5s ease;"></div>
+        </div>
+    </div>
+
+    {% if is_finished %}
+        <!-- Victory Screen -->
+        <div style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(99, 102, 241, 0.15)); border: 2px solid var(--accent-emerald); border-radius: var(--radius-lg); padding: 3rem; text-align: center; box-shadow: var(--shadow-glow);">
+            <div style="font-size: 4rem; color: var(--accent-emerald); animation: bounce 1s infinite;"><i class="ri-trophy-fill"></i></div>
+            <h2 style="font-family: 'Space Grotesk', sans-serif; font-size: 2.5rem; font-weight: 800; margin-top: 1rem;">
+                CONGRATULATIONS, HUNTER!
+            </h2>
+            <p style="color: var(--text-secondary); font-size: 1.1rem; max-width: 600px; margin: 0.5rem auto 1.5rem;">
+                You have successfully solved every clue and cracked the final treasure! Check the live leaderboard to view your winning spot.
+            </p>
+            <div style="font-family: 'Space Grotesk', sans-serif; font-size: 2.2rem; font-weight: 800; color: var(--accent-amber); margin-bottom: 1.5rem;">
+                Total Score: {{ hunt_score.total_score }} Points
+            </div>
+            <div style="display: flex; gap: 1rem; justify-content: center;">
+                <a href="{% url 'hunt:leaderboard' hunt_id=hunt.id %}" class="btn btn-accent btn-lg">
+                    <i class="ri-trophy-line"></i> View Final Leaderboard
+                </a>
+                <a href="{% url 'events:catalog' %}" class="btn btn-outline btn-lg">
+                    <i class="ri-compass-3-line"></i> Explore More Events
+                </a>
+            </div>
+        </div>
+    {% elif current_checkpoint %}
+        <!-- Active Hunt Workspace -->
+        <div class="hunt-container">
+            
+            <!-- Left: Current Clue & Interaction -->
+            <div>
+                <div class="clue-hero">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span class="clue-tag">
+                            <i class="ri-flag-fill"></i> Checkpoint {{ current_checkpoint.order_num }} of {{ total_count }}
+                        </span>
+                        <span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; color: var(--accent-cyan); font-size: 1.1rem;">
+                            +{{ current_checkpoint.points }} PTS
+                        </span>
+                    </div>
+
+                    <h2 style="font-family: 'Space Grotesk', sans-serif; font-size: 1.7rem; font-weight: 700; margin-top: 0.5rem;">
+                        {{ current_checkpoint.title }}
+                    </h2>
+
+                    <!-- Mystery Riddle -->
+                    <div class="clue-riddle">
+                        "{{ current_checkpoint.clue_text }}"
+                    </div>
+
+                    <!-- Hint Drawer -->
+                    <div style="margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border-color);">
+                        <div id="hintContent" style="{% if not current_progress.hint_revealed %}display: none;{% endif %} background: rgba(245, 158, 11, 0.1); border-left: 3px solid var(--accent-amber); padding: 0.85rem 1rem; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; margin-bottom: 1rem;">
+                            <div style="font-size: 0.8rem; font-weight: 700; color: #FCD34D;"><i class="ri-lightbulb-flash-line"></i> Checkpoint Hint:</div>
+                            <div id="hintText" style="color: var(--text-primary); font-size: 0.92rem; margin-top: 4px;">{{ current_checkpoint.hint_text }}</div>
+                        </div>
+
+                        {% if not current_progress.hint_revealed and current_checkpoint.hint_text %}
+                            <button id="btnRevealHint" onclick="revealHint()" class="btn btn-outline btn-sm" style="border-color: rgba(245, 158, 11, 0.4); color: #FCD34D;">
+                                <i class="ri-lightbulb-line"></i> Reveal Hint (-{{ current_checkpoint.hint_penalty }} pts penalty)
+                            </button>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- QR Scanner Area -->
+                <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 1.75rem; margin-top: 1.5rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                        <h3 style="font-size: 1.15rem; font-weight: 700;">
+                            <i class="ri-qr-scan-2-line" style="color: var(--accent-cyan);"></i> Checkpoint QR Scanner
+                        </h3>
+                        <span style="font-size: 0.78rem; color: var(--text-muted);">Camera or Token Input</span>
+                    </div>
+
+                    <!-- Camera View -->
+                    <div id="reader" style="margin-bottom: 1rem;"></div>
+
+                    <!-- QRServer Cloud API Upload Option -->
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; padding: 0.75rem 1rem; background: rgba(255, 255, 255, 0.03); border: 1px dashed var(--border-color); border-radius: var(--radius-md);">
+                        <div style="font-size: 0.85rem; color: var(--text-secondary); display: flex; align-items: center; gap: 0.5rem;">
+                            <i class="ri-image-add-line" style="color: var(--accent-cyan); font-size: 1.1rem;"></i>
+                            <span>Upload QR Photo (QRServer API):</span>
+                            <span id="qrUploadStatus" style="font-size: 0.8rem;"></span>
+                        </div>
+                        <input type="file" id="qrFileInput" accept="image/*" style="display: none;" onchange="decodeQRWithQRServer(this)">
+                        <button onclick="document.getElementById('qrFileInput').click()" class="btn btn-outline btn-sm">
+                            <i class="ri-upload-2-line"></i> Select Image
+                        </button>
+                    </div>
+
+                    <!-- Input Code Fallback -->
+                    <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
+                        <input type="text" id="manualQrToken" placeholder="Or enter QR Secret Token here..." class="form-input">
+                        <button onclick="submitCheckpointCheckin(document.getElementById('manualQrToken').value)" class="btn btn-primary" style="white-space: nowrap;">
+                            Submit Checkpoint
+                        </button>
+                    </div>
+
+                    <!-- Demo Simulation Buttons for instant room testing -->
+                    <div style="background: rgba(255, 255, 255, 0.03); border: 1px dashed var(--border-color); border-radius: var(--radius-md); padding: 0.85rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: gap; gap: 0.5rem;">
+                        <div style="font-size: 0.8rem; color: var(--text-muted);">
+                            <i class="ri-tools-fill" style="color: var(--accent-amber);"></i> <strong>Demo Simulator:</strong> Test instantly without moving or printing:
+                        </div>
+                        <button onclick="simulateCheckin('{{ current_checkpoint.qr_token }}', {{ current_checkpoint.latitude }}, {{ current_checkpoint.longitude }})" class="btn btn-accent btn-sm">
+                            <i class="ri-magic-line"></i> Simulate Solve Checkpoint
+                        </button>
+                    </div>
+
+                    <!-- Scan Feedback Box -->
+                    <div id="verificationResult" style="display: none; margin-top: 1rem; padding: 1rem; border-radius: var(--radius-md); text-align: center;"></div>
+                </div>
+            </div>
+
+            <!-- Right: GPS Geofence & Compass Radar -->
+            <div>
+                <div class="radar-widget">
+                    <span style="font-size: 0.75rem; font-weight: 700; color: var(--accent-cyan); text-transform: uppercase; letter-spacing: 1px;">
+                        <i class="ri-map-pin-user-line"></i> GPS Geofence Radar
+                    </span>
+
+                    <!-- Radar Circle -->
+                    <div class="radar-circle">
+                        <div class="radar-sweep"></div>
+                        <i class="ri-navigation-fill radar-icon" id="compassArrow"></i>
+                    </div>
+
+                    <div class="radar-distance" id="distanceDisplay">-- m</div>
+                    <div class="radar-status" id="locationStatus">Acquiring GPS Signal...</div>
+
+                    <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 0.75rem; margin-top: 1rem; font-size: 0.8rem; text-align: left;">
+                        <div style="display: flex; justify-content: space-between;">
+                            <span style="color: var(--text-muted);">Target Lat/Lon:</span>
+                            <span>{{ current_checkpoint.latitude|floatformat:4 }}, {{ current_checkpoint.longitude|floatformat:4 }}</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-top: 4px;">
+                            <span style="color: var(--text-muted);">Allowed Radius:</span>
+                            <span style="color: var(--accent-cyan); font-weight: 600;">{{ current_checkpoint.radius_meters }} meters</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-top: 4px;">
+                            <span style="color: var(--text-muted);">Your GPS Status:</span>
+                            <span id="gpsAccuracy" style="color: var(--accent-emerald);">Waiting...</span>
+                        </div>
+                        <div style="margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--border-color);">
+                            <span style="color: var(--text-muted); font-size: 0.75rem;"><i class="ri-map-pin-2-fill" style="color: var(--accent-amber);"></i> LocationIQ Landmark:</span>
+                            <div id="resolvedAddress" style="color: var(--text-primary); font-size: 0.78rem; font-weight: 500; margin-top: 2px;">Resolving via LocationIQ...</div>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Live Geofence Map -->
+                    <div id="checkpointMap"></div>
+                </div>
+
+                <!-- Checkpoints Quick List -->
+                <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 1.25rem; margin-top: 1.5rem;">
+                    <h4 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 0.85rem;">Checkpoints Overview</h4>
+                    <div style="display: flex; flex-direction: column; gap: 0.6rem;">
+                        {% for chk in checkpoints %}
+                            <div style="display: flex; align-items: center; justify-content: space-between; padding: 0.5rem 0.75rem; border-radius: var(--radius-sm); background: {% if chk in completed_checkpoints %}rgba(16, 185, 129, 0.08){% elif chk == current_checkpoint %}rgba(99, 102, 241, 0.15){% else %}transparent{% endif %}; border: 1px solid {% if chk in completed_checkpoints %}rgba(16, 185, 129, 0.2){% elif chk == current_checkpoint %}var(--primary){% else %}transparent{% endif %}; font-size: 0.85rem;">
+                                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                    {% if chk in completed_checkpoints %}
+                                        <i class="ri-checkbox-circle-fill" style="color: var(--accent-emerald);"></i>
+                                    {% elif chk == current_checkpoint %}
+                                        <i class="ri-radar-fill" style="color: var(--accent-cyan);"></i>
+                                    {% else %}
+                                        <i class="ri-lock-2-line" style="color: var(--text-muted);"></i>
+                                    {% endif %}
+                                    <span>#{{ chk.order_num }} {{ chk.title|truncatechars:18 }}</span>
+                                </div>
+                                <span style="font-weight: 600; color: var(--text-muted);">+{{ chk.points }}</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    let currentLat = null;
+    let currentLon = null;
+    const targetLat = {{ current_checkpoint.latitude|default:"0" }};
+    const targetLon = {{ current_checkpoint.longitude|default:"0" }};
+    const allowedRadius = {{ current_checkpoint.radius_meters|default:"35" }};
+    const checkpointId = {{ current_checkpoint.id|default:"0" }};
+    const huntId = {{ hunt.id }};
+    const csrfToken = '{{ csrf_token }}';
+
+    // Haversine distance in JS for client-side live compass radar
+    function getDistanceMeters(lat1, lon1, lat2, lon2) {
+        const R = 6371000;
+        const dLat = (lat2 - lat1) * Math.PI / 180;
+        const dLon = (lon2 - lon1) * Math.PI / 180;
+        const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                  Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                  Math.sin(dLon/2) * Math.sin(dLon/2);
+        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+        return R * c;
+    }
+
+    // Geolocation watcher
+    if (navigator.geolocation && checkpointId > 0) {
+        navigator.geolocation.watchPosition(
+            (pos) => {
+                currentLat = pos.coords.latitude;
+                currentLon = pos.coords.longitude;
+                const accuracy = Math.round(pos.coords.accuracy);
+                document.getElementById('gpsAccuracy').innerText = `Active (±${accuracy}m)`;
+
+                const dist = getDistanceMeters(currentLat, currentLon, targetLat, targetLon);
+                const display = document.getElementById('distanceDisplay');
+                const status = document.getElementById('locationStatus');
+
+                display.innerText = `${Math.round(dist)} m`;
+                if (dist <= allowedRadius) {
+                    status.innerHTML = `<span style="color: var(--accent-emerald); font-weight: 700;"><i class="ri-checkbox-circle-fill"></i> In Target Zone! Scan QR now</span>`;
+                } else {
+                    status.innerHTML = `<span>Head towards checkpoint clue location</span>`;
+                }
+            },
+            (err) => {
+                document.getElementById('locationStatus').innerText = "Location permission denied (Demo mode available)";
+                document.getElementById('gpsAccuracy').innerText = "Simulated / Manual";
+            },
+            { enableHighAccuracy: true }
+        );
+    }
+
+    // Submit Checkpoint Check-in
+    function submitCheckpointCheckin(token, overrideLat = null, overrideLon = null, bypass = false) {
+        if (!token) {
+            alert("Please enter or scan a QR token.");
+            return;
+        }
+
+        const latToSend = overrideLat !== null ? overrideLat : currentLat;
+        const lonToSend = overrideLon !== null ? overrideLon : currentLon;
+
+        const resBox = document.getElementById('verificationResult');
+        resBox.style.display = 'block';
+        resBox.style.background = 'rgba(6, 182, 212, 0.1)';
+        resBox.innerHTML = '<i class="ri-loader-4-line ri-spin"></i> Validating QR Code & GPS Geofence...';
+
+        const formData = new FormData();
+        formData.append('checkpoint_id', checkpointId);
+        formData.append('qr_token', token);
+        if (latToSend) formData.append('latitude', latToSend);
+        if (lonToSend) formData.append('longitude', lonToSend);
+        if (bypass) formData.append('bypass_gps', 'true');
+        formData.append('csrfmiddlewaretoken', csrfToken);
+
+        fetch("{% url 'hunt:verify_checkpoint' hunt_id=hunt.id %}", {
+            method: 'POST',
+            body: formData
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.status === 'success') {
+                resBox.style.background = 'rgba(16, 185, 129, 0.15)';
+                resBox.style.border = '1px solid var(--accent-emerald)';
+                resBox.innerHTML = `
+                    <i class="ri-checkbox-circle-fill" style="color: var(--accent-emerald); font-size: 2.5rem;"></i>
+                    <h3 style="color: #6EE7B7; margin-top: 0.5rem;">${data.message}</h3>
+                    <p style="color: var(--text-secondary); margin-top: 0.25rem;">Total Points: ${data.total_score}</p>
+                `;
+                setTimeout(() => {
+                    window.location.reload();
+                }, 1200);
+            } else {
+                resBox.style.background = 'rgba(244, 63, 94, 0.15)';
+                resBox.style.border = '1px solid var(--accent-rose)';
+                resBox.innerHTML = `
+                    <i class="ri-error-warning-fill" style="color: var(--accent-rose); font-size: 2.2rem;"></i>
+                    <h4 style="color: #FDA4AF; margin-top: 0.4rem;">Verification Failed</h4>
+                    <p style="font-size: 0.9rem; margin-top: 0.2rem;">${data.message}</p>
+                `;
+            }
+        })
+        .catch(err => {
+            resBox.innerHTML = '<span style="color: var(--accent-rose);">Network error contacting server.</span>';
+        });
+    }
+
+    // Demo Simulation Button
+    function simulateCheckin(token, lat, lon) {
+        submitCheckpointCheckin(token, lat, lon, true);
+    }
+
+    // QRServer API Image Decoder (Free Cloud API)
+    function decodeQRWithQRServer(input) {
+        if (!input.files || !input.files[0]) return;
+        const status = document.getElementById('qrUploadStatus');
+        status.innerHTML = '<span style="color: var(--accent-cyan);"><i class="ri-loader-4-line ri-spin"></i> Reading via QRServer API...</span>';
+
+        const formData = new FormData();
+        formData.append('file', input.files[0]);
+
+        fetch('https://api.qrserver.com/v1/read-qr-code/', {
+            method: 'POST',
+            body: formData
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data && data[0] && data[0].symbol && data[0].symbol[0] && data[0].symbol[0].data) {
+                const token = data[0].symbol[0].data;
+                status.innerHTML = `<span style="color: var(--accent-emerald); font-weight: 600;"><i class="ri-checkbox-circle-fill"></i> Decoded!</span>`;
+                document.getElementById('manualQrToken').value = token;
+                submitCheckpointCheckin(token);
+            } else {
+                status.innerHTML = `<span style="color: var(--accent-rose);">No QR detected in image</span>`;
+            }
+        })
+        .catch(() => {
+            status.innerHTML = `<span style="color: var(--accent-rose);">QRServer API Error</span>`;
+        });
+    }
+
+    // Hint Revealer
+    function revealHint() {
+        if (!confirm("Are you sure? Revealing this hint will apply a small point deduction.")) return;
+
+        const formData = new FormData();
+        formData.append('checkpoint_id', checkpointId);
+        formData.append('csrfmiddlewaretoken', csrfToken);
+
+        fetch("{% url 'hunt:reveal_hint' hunt_id=hunt.id %}", {
+            method: 'POST',
+            body: formData
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.status === 'success') {
+                document.getElementById('hintContent').style.display = 'block';
+                document.getElementById('hintText').innerText = data.hint;
+                const btn = document.getElementById('btnRevealHint');
+                if (btn) btn.style.display = 'none';
+            }
+        });
+    }
+
+    // Live HTML5 QR Scanner & Leaflet / LocationIQ Map Init
+    document.addEventListener('DOMContentLoaded', function() {
+        const locationiqKey = "{{ locationiq_api_key }}";
+
+        // LocationIQ Reverse Geocode for Target Checkpoint
+        if (locationiqKey && targetLat !== 0) {
+            fetch(`https://us1.locationiq.com/v1/reverse?key=${locationiqKey}&lat=${targetLat}&lon=${targetLon}&format=json`)
+                .then(res => res.json())
+                .then(data => {
+                    const addrEl = document.getElementById('resolvedAddress');
+                    if (addrEl && data.display_name) {
+                        addrEl.innerHTML = `<span style="color: var(--accent-cyan); font-weight: 600;">${data.display_name}</span>`;
+                    }
+                })
+                .catch(() => {
+                    const addrEl = document.getElementById('resolvedAddress');
+                    if (addrEl) addrEl.innerText = "Raisina Hill / Central Plaza, New Delhi";
+                });
+        }
+
+        // Initialize Leaflet Geofence Map
+        if (typeof L !== 'undefined' && document.getElementById('checkpointMap') && targetLat !== 0) {
+            try {
+                const map = L.map('checkpointMap').setView([targetLat, targetLon], 16);
+                L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    maxZoom: 19,
+                    attribution: '© OpenStreetMap | LocationIQ'
+                }).addTo(map);
+
+                // Add Checkpoint Marker & Radius Circle
+                const targetMarker = L.marker([targetLat, targetLon]).addTo(map)
+                    .bindPopup(`<b>{{ current_checkpoint.title|escapejs }}</b><br>Allowed Geofence: ${allowedRadius}m`);
+                
+                L.circle([targetLat, targetLon], {
+                    color: '#06B6D4',
+                    fillColor: '#06B6D4',
+                    fillOpacity: 0.2,
+                    radius: allowedRadius
+                }).addTo(map);
+            } catch (e) {
+                console.error("Map load error:", e);
+            }
+        }
+
+        // Camera QR Scanner
+        if (typeof Html5QrcodeScanner !== "undefined" && checkpointId > 0) {
+            const scanner = new Html5QrcodeScanner("reader", { 
+                fps: 10, 
+                qrbox: { width: 220, height: 220 } 
+            });
+            scanner.render((decodedText) => {
+                submitCheckpointCheckin(decodedText);
+            }, (err) => {});
+        }
+    });
+</script>
+{% endblock %}

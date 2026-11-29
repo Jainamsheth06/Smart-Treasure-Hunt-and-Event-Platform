@@ -1,0 +1,216 @@
+{% extends 'base.html' %}
+{% block title %}{{ portal_title }} - AegisEvents{% endblock %}
+
+{% block content %}
+<div style="max-width: 1100px; margin: 0 auto; padding-bottom: 3rem;">
+    
+    <!-- Header -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1.5rem;">
+        <div>
+            <div style="display: flex; align-items: center; gap: 0.75rem;">
+                <h1 style="font-family: 'Space Grotesk', sans-serif; font-size: 2rem; font-weight: 700;">
+                    <i class="ri-dashboard-line" style="color: var(--primary);"></i> {{ portal_title }}
+                </h1>
+                {% if is_admin %}
+                    <span style="background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.3); color: #FBBF24; padding: 0.25rem 0.65rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 700;">
+                        SUPERUSER
+                    </span>
+                {% else %}
+                    <span style="background: rgba(6, 182, 212, 0.15); border: 1px solid rgba(6, 182, 212, 0.3); color: var(--accent-cyan); padding: 0.25rem 0.65rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 700;">
+                        ORGANIZER
+                    </span>
+                {% endif %}
+            </div>
+            <p style="color: var(--text-secondary); font-size: 0.92rem; margin-top: 4px;">
+                {% if is_admin %}
+                    Full administrative authority to oversee all organizer events, modify pricing, inspect registrations, and view attendees.
+                {% else %}
+                    Manage your event portfolio: specify event categories, configure ticket pricing, monitor participant registrations, and scan gate passes.
+                {% endif %}
+            </p>
+        </div>
+
+        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+            {% if is_admin %}
+                <a href="{% url 'events:admin_portal' %}" class="btn btn-secondary btn-sm">
+                    <i class="ri-shield-star-line"></i> Admin Control Room
+                </a>
+                <a href="/admin/" target="_blank" class="btn btn-outline btn-sm">
+                    <i class="ri-external-link-line"></i> Django Admin
+                </a>
+            {% endif %}
+            <a href="{% url 'events:checkin_scanner' %}" class="btn btn-outline btn-sm">
+                <i class="ri-qr-scan-2-line"></i> Gate Scanner
+            </a>
+            <a href="{% url 'events:create_event' %}" class="btn btn-primary btn-sm">
+                <i class="ri-add-line"></i> + Create New Event
+            </a>
+        </div>
+    </div>
+
+    <!-- Quick Stats Cards -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.25rem; margin-bottom: 2rem;">
+        <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.25rem;">
+            <div style="color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase;">Total Events</div>
+            <div style="font-size: 1.8rem; font-weight: 700; margin-top: 4px; color: var(--text-primary);">
+                {{ total_events }}
+            </div>
+            <div style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 2px;">
+                {{ active_events }} Active / Published
+            </div>
+        </div>
+
+        <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.25rem;">
+            <div style="color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase;">Total Registrations</div>
+            <div style="font-size: 1.8rem; font-weight: 700; margin-top: 4px; color: var(--accent-cyan);">
+                {{ total_registrations }}
+            </div>
+            <div style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 2px;">
+                Participant tickets booked
+            </div>
+        </div>
+
+        <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.25rem;">
+            <div style="color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase;">Role Authority</div>
+            <div style="font-size: 1.15rem; font-weight: 700; margin-top: 6px; color: #6EE7B7;">
+                {% if is_admin %}
+                    <i class="ri-lock-unlock-line"></i> Global Superuser
+                {% else %}
+                    <i class="ri-user-settings-line"></i> Event Host
+                {% endif %}
+            </div>
+            <div style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 4px;">
+                Logged in as <strong>{{ user.username }}</strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- Events List Table -->
+    <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); overflow: hidden;">
+        <div style="padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
+            <h3 style="font-size: 1.15rem; font-weight: 700;">
+                <i class="ri-list-check"></i> Event Catalog & Pricing Management
+            </h3>
+            <span style="font-size: 0.85rem; color: var(--text-muted);">
+                Showing {{ events|length }} event{{ events|length|pluralize }}
+            </span>
+        </div>
+
+        {% if events %}
+            <div style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem;">
+                    <thead>
+                        <tr style="background: rgba(255, 255, 255, 0.02); border-bottom: 1px solid var(--border-color); color: var(--text-muted); font-size: 0.78rem; text-transform: uppercase;">
+                            <th style="padding: 1rem 1.5rem;">Event Title & Category</th>
+                            <th style="padding: 1rem 1rem;">Pricing / Fee</th>
+                            <th style="padding: 1rem 1rem;">Registered</th>
+                            <th style="padding: 1rem 1rem;">Schedule</th>
+                            {% if is_admin %}
+                                <th style="padding: 1rem 1rem;">Organizer</th>
+                            {% endif %}
+                            <th style="padding: 1rem 1rem;">Status</th>
+                            <th style="padding: 1rem 1.5rem; text-align: right;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for event in events %}
+                            <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.04); transition: background 0.15s ease;">
+                                <td style="padding: 1.1rem 1.5rem;">
+                                    <div style="font-weight: 700; color: var(--text-primary); font-size: 0.98rem;">
+                                        <a href="{% url 'events:detail' slug=event.slug %}" style="color: inherit; text-decoration: none;">
+                                            {{ event.title }}
+                                        </a>
+                                    </div>
+                                    <div style="margin-top: 4px; display: flex; align-items: center; gap: 0.5rem;">
+                                        <span style="background: rgba(99, 102, 241, 0.15); color: #A5B4FC; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 600;">
+                                            {{ event.get_category_display }}
+                                        </span>
+                                        <span style="color: var(--text-muted); font-size: 0.78rem;">
+                                            <i class="ri-map-pin-line"></i> {{ event.location_name }}
+                                        </span>
+                                    </div>
+                                </td>
+
+                                <td style="padding: 1.1rem 1rem;">
+                                    {% if event.is_paid %}
+                                        <span style="background: rgba(16, 185, 129, 0.15); color: #6EE7B7; border: 1px solid rgba(16, 185, 129, 0.3); padding: 3px 10px; border-radius: 9999px; font-weight: 700; font-size: 0.85rem;">
+                                            ${{ event.price }}
+                                        </span>
+                                    {% else %}
+                                        <span style="background: rgba(59, 130, 246, 0.15); color: #93C5FD; border: 1px solid rgba(59, 130, 246, 0.3); padding: 3px 10px; border-radius: 9999px; font-weight: 700; font-size: 0.85rem;">
+                                            FREE
+                                        </span>
+                                    {% endif %}
+                                </td>
+
+                                <td style="padding: 1.1rem 1rem;">
+                                    <div style="font-weight: 600;">
+                                        {{ event.registered_count }} / {{ event.capacity }}
+                                    </div>
+                                    <div style="font-size: 0.75rem; color: var(--text-muted);">
+                                        {{ event.remaining_seats }} left
+                                    </div>
+                                </td>
+
+                                <td style="padding: 1.1rem 1rem;">
+                                    <div style="font-size: 0.85rem; font-weight: 500;">
+                                        {{ event.start_time|date:"M d, Y" }}
+                                    </div>
+                                    <div style="font-size: 0.75rem; color: var(--text-muted);">
+                                        {{ event.start_time|date:"h:i A" }}
+                                    </div>
+                                </td>
+
+                                {% if is_admin %}
+                                    <td style="padding: 1.1rem 1rem;">
+                                        <span style="color: var(--text-secondary); font-size: 0.85rem;">
+                                            {{ event.created_by.username|default:"System Admin" }}
+                                        </span>
+                                    </td>
+                                {% endif %}
+
+                                <td style="padding: 1.1rem 1rem;">
+                                    {% if event.is_active %}
+                                        <span style="color: #6EE7B7; font-size: 0.8rem; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">
+                                            <span style="width: 8px; height: 8px; border-radius: 50%; background: #10B981;"></span> Live
+                                        </span>
+                                    {% else %}
+                                        <span style="color: var(--text-muted); font-size: 0.8rem; font-weight: 600;">
+                                            Draft / Inactive
+                                        </span>
+                                    {% endif %}
+                                </td>
+
+                                <td style="padding: 1.1rem 1.5rem; text-align: right;">
+                                    <div style="display: inline-flex; gap: 0.5rem; align-items: center;">
+                                        <a href="{% url 'events:event_attendees' slug=event.slug %}" class="btn btn-outline btn-sm" title="View Registered Attendees">
+                                            <i class="ri-group-line"></i> Attendees ({{ event.registered_count }})
+                                        </a>
+                                        <a href="{% url 'events:edit_event' slug=event.slug %}" class="btn btn-secondary btn-sm" title="Edit Pricing, Category & Details">
+                                            <i class="ri-edit-line"></i> Edit
+                                        </a>
+                                        <a href="{% url 'events:delete_event' slug=event.slug %}" class="btn btn-outline btn-sm" style="color: #F87171; border-color: rgba(239, 68, 68, 0.4);" title="Delete Event">
+                                            <i class="ri-delete-bin-line"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div style="padding: 3rem; text-align: center; color: var(--text-muted);">
+                <i class="ri-inbox-line" style="font-size: 3rem; display: block; margin-bottom: 1rem; color: var(--border-color);"></i>
+                <div style="font-size: 1.1rem; font-weight: 600; color: var(--text-primary); margin-bottom: 0.5rem;">No Events Found</div>
+                <p style="font-size: 0.9rem; max-width: 450px; margin: 0 auto 1.5rem;">
+                    You haven't created any events yet. Click below to publish your first event with custom categories and pricing.
+                </p>
+                <a href="{% url 'events:create_event' %}" class="btn btn-primary">
+                    <i class="ri-add-line"></i> Create Event Now
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

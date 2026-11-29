@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}Checkpoint QR Sheet - {{ hunt.title }}{% endblock %}
+
+{% block content %}
+<div style="max-width: 1000px; margin: 1.5rem auto;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+        <div>
+            <h1 style="font-family: 'Space Grotesk', sans-serif; font-size: 1.8rem; font-weight: 700;">
+                <i class="ri-printer-line" style="color: var(--accent-cyan);"></i> Organizer & Testing QR Sheet
+            </h1>
+            <p style="color: var(--text-secondary); font-size: 0.92rem;">
+                Print or display these checkpoint QR codes at target physical locations or scan directly from screen to test the hunt.
+            </p>
+        </div>
+        <div style="display: flex; gap: 0.75rem;">
+            <a href="{% url 'hunt:dashboard' hunt_id=hunt.id %}" class="btn btn-outline btn-sm">Back to Terminal</a>
+            <button onclick="window.print()" class="btn btn-primary btn-sm"><i class="ri-printer-fill"></i> Print All QR Badges</button>
+        </div>
+    </div>
+
+    <!-- QR Grid -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem;">
+        {% for item in qr_data %}
+            <div style="background: white; color: #0F172A; border-radius: var(--radius-md); padding: 1.5rem; text-align: center; box-shadow: var(--shadow-soft); border: 2px dashed #94A3B8;">
+                <div style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: #475569; letter-spacing: 1px;">
+                    {{ hunt.title }}
+                </div>
+                <h3 style="font-family: 'Space Grotesk', sans-serif; font-size: 1.25rem; font-weight: 700; margin: 0.4rem 0 1rem; color: #0F172A;">
+                    Checkpoint #{{ item.checkpoint.order_num }}: {{ item.checkpoint.title }}
+                </h3>
+
+                <div style="display: inline-block; padding: 0.75rem; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px;">
+                    <img src="data:image/png;base64,{{ item.qr_b64 }}" alt="QR Code" style="width: 170px; height: 170px; display: block;">
+                </div>
+
+                <div style="margin-top: 1rem; font-family: monospace; font-size: 0.78rem; background: #F1F5F9; padding: 4px 8px; border-radius: 4px; word-break: break-all; color: #334155;">
+                    TOKEN: {{ item.checkpoint.qr_token }}
+                </div>
+
+                <div style="font-size: 0.78rem; color: #64748B; margin-top: 0.6rem;">
+                    Target GPS: {{ item.checkpoint.latitude|floatformat:4 }}, {{ item.checkpoint.longitude|floatformat:4 }} (Radius: {{ item.checkpoint.radius_meters }}m)
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

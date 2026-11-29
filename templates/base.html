@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AegisEvents - Unified Event Platform & Smart Treasure Hunt{% endblock %}</title>
+    <!-- Modern Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <!-- Remix Icon -->
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet"/>
+    <!-- html5-qrcode scanner -->
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/css/style.css">
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <!-- Mobile Left Slide-out Sidebar Drawer & Backdrop -->
+    <div id="mobileDrawerBackdrop" class="drawer-backdrop" onclick="toggleMobileDrawer(false)"></div>
+    <aside id="mobileDrawer" class="mobile-drawer" aria-label="Mobile Navigation">
+        <div class="drawer-header">
+            <a href="{% url 'events:catalog' %}" class="nav-brand" style="text-decoration: none;">
+                <div class="brand-icon"><i class="ri-compass-3-fill"></i></div>
+                <div class="brand-text">
+                    <span class="brand-title">Aegis<span>Events</span></span>
+                    <span class="brand-subtitle">Navigation</span>
+                </div>
+            </a>
+            <button id="closeDrawerBtn" class="drawer-close-btn" onclick="toggleMobileDrawer(false)" aria-label="Close Navigation">
+                <i class="ri-close-line"></i>
+            </button>
+        </div>
+
+        {% if user.is_authenticated %}
+            <div class="drawer-user-card">
+                <div class="drawer-avatar">
+                    <i class="ri-user-star-line"></i>
+                </div>
+                <div class="drawer-user-info">
+                    <div class="drawer-username">{{ user.get_full_name|default:user.username }}</div>
+                    <div class="drawer-role-badge">
+                        {% if user.profile.role == 'admin' or user.is_superuser %}
+                            <span class="badge-admin">Admin Superuser</span>
+                        {% elif user.profile.role == 'organizer' %}
+                            <span class="badge-organizer">Event Organizer</span>
+                        {% else %}
+                            <span class="badge-participant">Participant</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        <div class="drawer-nav">
+            <div class="drawer-section-title">Navigation</div>
+            <a href="{% url 'events:catalog' %}" class="drawer-link"><i class="ri-calendar-event-line"></i> Explore Events</a>
+            
+            {% if user.is_authenticated %}
+                {% if user.profile.role == 'admin' or user.is_superuser or user.is_staff %}
+                    <a href="{% url 'events:admin_portal' %}" class="drawer-link drawer-link-gold"><i class="ri-shield-flash-line"></i> Admin Portal</a>
+                    <a href="{% url 'events:manage_events' %}" class="drawer-link"><i class="ri-settings-4-line"></i> Manage Events</a>
+                    <a href="{% url 'events:create_event' %}" class="drawer-link drawer-link-emerald"><i class="ri-add-line"></i> + Create Event</a>
+                    <a href="{% url 'events:checkin_scanner' %}" class="drawer-link"><i class="ri-qr-scan-2-line"></i> Gate Scanner</a>
+                    <a href="/admin/" target="_blank" class="drawer-link"><i class="ri-terminal-box-line"></i> Django Admin</a>
+                {% elif user.profile.role == 'organizer' %}
+                    <a href="{% url 'events:manage_events' %}" class="drawer-link drawer-link-cyan"><i class="ri-dashboard-line"></i> Organizer Hub</a>
+                    <a href="{% url 'events:create_event' %}" class="drawer-link drawer-link-cyan"><i class="ri-add-line"></i> + Create Event</a>
+                    <a href="{% url 'events:checkin_scanner' %}" class="drawer-link"><i class="ri-qr-scan-2-line"></i> Gate Scanner</a>
+                {% else %}
+                    <a href="{% url 'accounts:dashboard' %}" class="drawer-link"><i class="ri-ticket-2-line"></i> My Passes</a>
+                {% endif %}
+                
+                <div class="drawer-section-title" style="margin-top: 1.25rem;">Account</div>
+                <a href="{% url 'accounts:profile' %}" class="drawer-link"><i class="ri-user-3-line"></i> My Profile</a>
+                <a href="{% url 'accounts:logout' %}" class="drawer-link drawer-link-danger"><i class="ri-logout-box-r-line"></i> Logout</a>
+            {% else %}
+                <div class="drawer-section-title" style="margin-top: 1.25rem;">Get Started</div>
+                <a href="{% url 'accounts:login' %}" class="drawer-link"><i class="ri-login-box-line"></i> Sign In</a>
+                <a href="{% url 'accounts:register' %}" class="drawer-link drawer-link-primary"><i class="ri-user-add-line"></i> Register Account</a>
+            {% endif %}
+        </div>
+    </aside>
+
+    <!-- Top Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div style="display: flex; align-items: center; gap: 0.75rem;">
+                <button id="mobileMenuToggle" class="mobile-menu-btn" onclick="toggleMobileDrawer(true)" aria-label="Open Navigation Menu">
+                    <i class="ri-menu-2-line"></i>
+                </button>
+                <a href="{% url 'events:catalog' %}" class="nav-brand">
+                    <div class="brand-icon"><i class="ri-compass-3-fill"></i></div>
+                    <div class="brand-text">
+                        <span class="brand-title">Aegis<span>Events</span></span>
+                        <span class="brand-subtitle">Unified Event & Hunt</span>
+                    </div>
+                </a>
+            </div>
+
+            <div class="nav-links">
+                <a href="{% url 'events:catalog' %}" class="nav-link"><i class="ri-calendar-event-line"></i> Explore Events</a>
+
+                {% if user.is_authenticated %}
+                    {% if user.profile.role == 'admin' or user.is_superuser or user.is_staff %}
+                        <a href="{% url 'events:admin_portal' %}" class="nav-link" style="color: #FBBF24;"><i class="ri-shield-flash-line"></i> Admin Portal</a>
+                        <a href="{% url 'events:manage_events' %}" class="nav-link"><i class="ri-settings-4-line"></i> Manage Events</a>
+                        <a href="{% url 'events:create_event' %}" class="nav-link" style="color: var(--accent-emerald);"><i class="ri-add-line"></i> + Create Event</a>
+                        <a href="{% url 'events:checkin_scanner' %}" class="nav-link"><i class="ri-qr-scan-2-line"></i> Gate Scanner</a>
+                    {% elif user.profile.role == 'organizer' %}
+                        <a href="{% url 'events:manage_events' %}" class="nav-link"><i class="ri-dashboard-line"></i> Organizer Hub</a>
+                        <a href="{% url 'events:create_event' %}" class="nav-link" style="color: var(--accent-cyan);"><i class="ri-add-line"></i> + Create Event</a>
+                        <a href="{% url 'events:checkin_scanner' %}" class="nav-link"><i class="ri-qr-scan-2-line"></i> Gate Scanner</a>
+                    {% else %}
+                        <a href="{% url 'accounts:dashboard' %}" class="nav-link"><i class="ri-ticket-2-line"></i> My Passes</a>
+                    {% endif %}
+                {% endif %}
+            </div>
+
+            <div class="nav-actions">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'accounts:profile' %}" class="user-pill" style="display: flex; align-items: center; gap: 0.5rem; text-decoration: none; cursor: pointer;" title="View & Edit My Profile">
+                        <span class="user-name"><i class="ri-user-star-line"></i> {{ user.username }}</span>
+                        {% if user.profile.role == 'admin' or user.is_superuser %}
+                            <span style="background: rgba(245, 158, 11, 0.2); color: #FBBF24; padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; font-weight: 700;">ADMIN</span>
+                        {% elif user.profile.role == 'organizer' %}
+                            <span style="background: rgba(6, 182, 212, 0.2); color: var(--accent-cyan); padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; font-weight: 700;">ORGANIZER</span>
+                        {% else %}
+                            <span style="background: rgba(16, 185, 129, 0.2); color: #6EE7B7; padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; font-weight: 700;">PARTICIPANT</span>
+                        {% endif %}
+                        {% if user.profile.team_name %}
+                            <span class="team-tag">Team: {{ user.profile.team_name }}</span>
+                        {% endif %}
+                    </a>
+                    <a href="{% url 'accounts:profile' %}" class="btn btn-outline btn-sm" title="My Profile"><i class="ri-user-3-line"></i> Profile</a>
+                    <a href="{% url 'accounts:logout' %}" class="btn btn-outline btn-sm"><i class="ri-logout-box-r-line"></i> Logout</a>
+                {% else %}
+                    {% if request.resolver_match.url_name != 'login' and request.resolver_match.url_name != 'register' and not '/accounts/login' in request.path and not '/accounts/register' in request.path %}
+                        <a href="{% url 'accounts:login' %}" class="btn btn-outline btn-sm">Sign In</a>
+                        <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-sm">Get Started</a>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Global Toast Alerts / Messages -->
+    <div class="toast-container">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="toast toast-{{ message.tags }}">
+                    <div class="toast-icon">
+                        {% if message.tags == 'success' %}<i class="ri-checkbox-circle-fill"></i>
+                        {% elif message.tags == 'error' %}<i class="ri-error-warning-fill"></i>
+                        {% elif message.tags == 'warning' %}<i class="ri-alert-fill"></i>
+                        {% else %}<i class="ri-information-fill"></i>{% endif %}
+                    </div>
+                    <div class="toast-text">{{ message }}</div>
+                    <button class="toast-close" onclick="this.parentElement.remove()"><i class="ri-close-line"></i></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    <!-- Main Content Block -->
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Drawer Controller Script -->
+    <script>
+        function toggleMobileDrawer(open) {
+            const drawer = document.getElementById('mobileDrawer');
+            const backdrop = document.getElementById('mobileDrawerBackdrop');
+            if (open) {
+                drawer.classList.add('active');
+                backdrop.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            } else {
+                drawer.classList.remove('active');
+                backdrop.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+        }
+
+        // Close on ESC key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') toggleMobileDrawer(false);
+        });
+    </script>
+
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

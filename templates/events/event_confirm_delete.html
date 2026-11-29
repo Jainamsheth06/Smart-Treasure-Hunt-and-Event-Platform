@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Delete Event: {{ event.title }} - AegisEvents{% endblock %}
+
+{% block content %}
+<div style="max-width: 550px; margin: 4rem auto; text-align: center;">
+    <div style="background: var(--bg-card); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: var(--radius-lg); padding: 2.5rem;">
+        <div style="width: 60px; height: 60px; border-radius: 50%; background: rgba(239, 68, 68, 0.15); color: #EF4444; display: flex; align-items: center; justify-content: center; font-size: 2rem; margin: 0 auto 1.5rem;">
+            <i class="ri-delete-bin-line"></i>
+        </div>
+
+        <h2 style="font-family: 'Space Grotesk', sans-serif; font-size: 1.5rem; font-weight: 700; margin-bottom: 0.75rem;">
+            Delete Event?
+        </h2>
+
+        <p style="color: var(--text-secondary); font-size: 0.92rem; line-height: 1.5; margin-bottom: 1.5rem;">
+            Are you sure you want to delete <strong style="color: var(--text-primary);">"{{ event.title }}"</strong>? This will remove all associated registrations and cannot be undone.
+        </p>
+
+        <form method="POST">
+            {% csrf_token %}
+            <div style="display: flex; gap: 1rem; justify-content: center;">
+                <a href="{% url 'events:manage_events' %}" class="btn btn-outline" style="min-width: 120px;">
+                    Cancel
+                </a>
+                <button type="submit" class="btn btn-primary" style="background: #EF4444; border-color: #EF4444; min-width: 140px;">
+                    <i class="ri-delete-bin-fill"></i> Yes, Delete
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

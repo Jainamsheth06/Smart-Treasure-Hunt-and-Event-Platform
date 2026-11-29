@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% block title %}Verify Email - AegisEvents{% endblock %}
+
+{% block content %}
+<div style="max-width: 480px; margin: 3rem auto; padding: 0 1rem;">
+    <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 2.5rem; box-shadow: var(--shadow-soft); text-align: center;">
+        
+        <!-- Icon -->
+        <div style="width: 56px; height: 56px; border-radius: 50%; background: rgba(6, 182, 212, 0.15); border: 1px solid rgba(6, 182, 212, 0.3); color: var(--accent-cyan); display: flex; align-items: center; justify-content: center; font-size: 1.8rem; margin: 0 auto 1.25rem;">
+            <i class="ri-mail-check-line"></i>
+        </div>
+
+        <h2 style="font-family: 'Space Grotesk', sans-serif; font-size: 1.65rem; font-weight: 700; margin-bottom: 0.5rem;">
+            Verify Your Email
+        </h2>
+
+        <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.5; margin-bottom: 1.5rem;">
+            We have dispatched a 6-digit verification code to:<br>
+            <strong style="color: var(--accent-cyan); font-size: 1rem;">{{ target_user.email }}</strong>
+        </p>
+
+        <!-- Live Delivery Status Badge -->
+        <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: var(--radius-sm); padding: 0.65rem 1rem; margin-bottom: 1.75rem; font-size: 0.82rem; color: #6EE7B7; display: flex; align-items: center; justify-content: center; gap: 0.4rem;">
+            <i class="ri-checkbox-circle-fill"></i>
+            <span>Email sent successfully! Active mail server verified.</span>
+        </div>
+
+        <!-- Verification Form -->
+        <form method="POST">
+            {% csrf_token %}
+            <div class="form-group" style="margin-bottom: 1.5rem;">
+                <label class="form-label" style="text-align: left; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em;">
+                    Enter 6-Digit Code
+                </label>
+                <input 
+                    type="text" 
+                    name="otp_code" 
+                    id="otpInput" 
+                    maxlength="6" 
+                    required 
+                    autocomplete="one-time-code"
+                    placeholder="••••••" 
+                    class="form-input" 
+                    style="text-align: center; font-family: 'Space Grotesk', monospace; font-size: 1.75rem; font-weight: 800; letter-spacing: 10px; padding: 0.85rem;"
+                    autofocus
+                >
+            </div>
+
+            <!-- 10-Minute Expiry Countdown -->
+            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1.5rem; padding: 0 0.25rem;">
+                <span>Code expires in:</span>
+                <span id="otpTimer" style="font-family: monospace; font-weight: 700; color: #FBBF24; font-size: 0.95rem;">
+                    10:00
+                </span>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.85rem; font-size: 1rem;">
+                <i class="ri-shield-check-line"></i> Verify & Activate Account
+            </button>
+        </form>
+
+        <!-- Resend Section -->
+        <div style="margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px solid var(--border-color); font-size: 0.85rem; color: var(--text-secondary);">
+            Did not receive the code?
+            <div style="margin-top: 0.5rem;">
+                <a href="{% url 'accounts:resend_otp' %}" class="btn btn-outline btn-sm" id="btnResend">
+                    <i class="ri-mail-send-line"></i> Resend Verification Code
+                </a>
+            </div>
+            <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.5rem;">
+                Check your spam/junk folder if not in inbox.
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    // 10-Minute Countdown Timer
+    let secondsLeft = parseInt("{{ remaining_seconds|default:600 }}", 10);
+    const timerDisplay = document.getElementById('otpTimer');
+    const btnResend = document.getElementById('btnResend');
+
+    function updateOtpTimer() {
+        if (secondsLeft <= 0) {
+            timerDisplay.textContent = "Expired";
+            timerDisplay.style.color = "#EF4444";
+            return;
+        }
+
+        const m = Math.floor(secondsLeft / 60);
+        const s = secondsLeft % 60;
+        timerDisplay.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        secondsLeft--;
+    }
+
+    updateOtpTimer();
+    const interval = setInterval(() => {
+        if (secondsLeft < 0) {
+            clearInterval(interval);
+        } else {
+            updateOtpTimer();
+        }
+    }, 1000);
+</script>
+{% endblock %}

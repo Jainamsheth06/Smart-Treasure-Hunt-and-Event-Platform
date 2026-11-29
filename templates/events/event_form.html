@@ -1,0 +1,195 @@
+{% extends 'base.html' %}
+{% block title %}{{ action_title }} - AegisEvents{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 0 auto; padding-bottom: 3rem;">
+    
+    <!-- Header -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+        <div>
+            <a href="{% url 'events:manage_events' %}" style="color: var(--text-secondary); text-decoration: none; font-size: 0.88rem; display: inline-flex; align-items: center; gap: 0.4rem; margin-bottom: 0.5rem;">
+                <i class="ri-arrow-left-line"></i> Back to Event Hub
+            </a>
+            <h1 style="font-family: 'Space Grotesk', sans-serif; font-size: 2rem; font-weight: 700;">
+                <i class="ri-calendar-todo-line" style="color: var(--primary);"></i> {{ action_title }}
+            </h1>
+            <p style="color: var(--text-secondary); font-size: 0.92rem; margin-top: 4px;">
+                {% if is_admin %}
+                    <span style="color: #FBBF24; font-weight: 600;"><i class="ri-shield-flash-line"></i> Superuser / Admin Mode:</span> Configure event categories, custom pricing, capacity, and schedule.
+                {% else %}
+                    <span style="color: var(--accent-cyan); font-weight: 600;"><i class="ri-user-star-line"></i> Organizer Hub:</span> Set event category, price, ticket capacity, and venue details.
+                {% endif %}
+            </p>
+        </div>
+
+        {% if event %}
+            <a href="{% url 'events:detail' slug=event.slug %}" class="btn btn-outline btn-sm">
+                <i class="ri-eye-line"></i> Preview Event
+            </a>
+        {% endif %}
+    </div>
+
+    <!-- Form Card -->
+    <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 2.25rem;">
+        <form method="POST">
+            {% csrf_token %}
+
+            {% if form.errors %}
+                <div style="background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: var(--radius-sm); padding: 1rem; margin-bottom: 1.5rem; color: #FCA5A5;">
+                    <strong style="display: block; margin-bottom: 0.5rem;"><i class="ri-error-warning-line"></i> Please correct the following errors:</strong>
+                    <ul style="margin: 0; padding-left: 1.25rem; font-size: 0.88rem;">
+                        {% for field in form %}
+                            {% for error in field.errors %}
+                                <li>{{ field.label }}: {{ error }}</li>
+                            {% endfor %}
+                        {% endfor %}
+                        {% for error in form.non_field_errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+
+            <!-- Section 1: Basic Info -->
+            <div style="margin-bottom: 2rem;">
+                <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 1.25rem; color: var(--text-primary); border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">
+                    1. Basic Information & Category
+                </h3>
+
+                <div class="form-group" style="margin-bottom: 1.25rem;">
+                    <label class="form-label" for="id_title">Event Title *</label>
+                    {{ form.title }}
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.25rem;">
+                    <div class="form-group">
+                        <label class="form-label" for="id_category">Event Category *</label>
+                        {{ form.category }}
+                        <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px;">Organizers can assign Treasure Hunt, Tech Fest, Workshop, etc.</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="id_capacity">Maximum Attendee Capacity *</label>
+                        {{ form.capacity }}
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="id_description">Event Description *</label>
+                    {{ form.description }}
+                </div>
+            </div>
+
+            <!-- Section 2: Pricing Configuration -->
+            <div style="margin-bottom: 2rem; background: rgba(99, 102, 241, 0.05); border: 1px solid rgba(99, 102, 241, 0.2); border-radius: var(--radius-md); padding: 1.5rem;">
+                <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 1rem; color: #A5B4FC; display: flex; align-items: center; gap: 0.5rem;">
+                    <i class="ri-money-dollar-circle-line"></i> 2. Ticket Pricing & Access Policy
+                </h3>
+                <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1.25rem;">
+                    As an Event Organizer / Admin, you decide whether this event is FREE or PAID, and the ticket fee charged to participants.
+                </p>
+
+                <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.25rem;">
+                    {{ form.is_paid }}
+                    <label for="id_is_paid" style="font-weight: 600; cursor: pointer; color: var(--text-primary);">
+                        This is a Paid Event (Require ticket purchase via Razorpay / Card / UPI)
+                    </label>
+                </div>
+
+                <div id="price_wrapper" class="form-group" style="max-width: 300px;">
+                    <label class="form-label" for="id_price">Ticket Price ($ USD / INR equivalent)</label>
+                    <div style="position: relative;">
+                        <span style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-weight: 700;">$</span>
+                        <div style="padding-left: 20px;">
+                            {{ form.price }}
+                        </div>
+                    </div>
+                    <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px;">Leave 0.00 if free pass.</div>
+                </div>
+            </div>
+
+            <!-- Section 3: Venue & Schedule -->
+            <div style="margin-bottom: 2rem;">
+                <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 1.25rem; color: var(--text-primary); border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">
+                    3. Venue & Timings
+                </h3>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.25rem;">
+                    <div class="form-group">
+                        <label class="form-label" for="id_location_name">Location Landmark *</label>
+                        {{ form.location_name }}
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="id_venue_address">Full Venue Address *</label>
+                        {{ form.venue_address }}
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.25rem;">
+                    <div class="form-group">
+                        <label class="form-label" for="id_start_time">Start Date & Time *</label>
+                        {{ form.start_time }}
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="id_end_time">End Date & Time *</label>
+                        {{ form.end_time }}
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="id_banner_url">Banner Image URL</label>
+                    {{ form.banner_url }}
+                    <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px;">Paste an Unsplash image URL or event poster link.</div>
+                </div>
+
+                <div style="display: flex; align-items: center; gap: 0.75rem; margin-top: 1.25rem;">
+                    {{ form.is_active }}
+                    <label for="id_is_active" style="font-weight: 600; cursor: pointer; color: var(--text-primary);">
+                        Publish Event Live (Active in Catalog)
+                    </label>
+                </div>
+            </div>
+
+            <!-- Buttons -->
+            <div style="display: flex; justify-content: flex-end; gap: 1rem; border-top: 1px solid var(--border-color); padding-top: 1.5rem;">
+                <a href="{% url 'events:manage_events' %}" class="btn btn-outline">Cancel</a>
+                <button type="submit" class="btn btn-primary" style="min-width: 180px;">
+                    <i class="ri-check-line"></i> {{ button_label }}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    const isPaidCheckbox = document.getElementById('id_is_paid');
+    const priceWrapper = document.getElementById('price_wrapper');
+    const priceInput = document.getElementById('id_price');
+
+    function togglePrice() {
+        if (!isPaidCheckbox.checked) {
+            priceWrapper.style.opacity = '0.5';
+            if (priceInput.value !== '0' && priceInput.value !== '0.00') {
+                priceInput.dataset.prev = priceInput.value;
+            }
+            priceInput.value = '0.00';
+            priceInput.disabled = true;
+        } else {
+            priceWrapper.style.opacity = '1';
+            priceInput.disabled = false;
+            if (priceInput.dataset.prev) {
+                priceInput.value = priceInput.dataset.prev;
+            } else if (priceInput.value === '0.00' || priceInput.value === '0') {
+                priceInput.value = '10.00';
+            }
+        }
+    }
+
+    if (isPaidCheckbox) {
+        isPaidCheckbox.addEventListener('change', togglePrice);
+        togglePrice();
+    }
+</script>
+{% endblock %}

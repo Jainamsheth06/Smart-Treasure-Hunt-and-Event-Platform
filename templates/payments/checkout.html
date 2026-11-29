@@ -1,0 +1,215 @@
+{% extends 'base.html' %}
+{% block title %}Checkout - {{ event.title }}{% endblock %}
+
+{% block content %}
+<div style="max-width: 550px; margin: 2rem auto;">
+    <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-soft);">
+        
+        <!-- Header -->
+        <div style="padding: 1.5rem; border-bottom: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between;">
+            <h2 style="font-family: 'Space Grotesk', sans-serif; font-size: 1.4rem; font-weight: 700;">
+                <i class="ri-secure-payment-line" style="color: var(--accent-cyan);"></i> Secure Checkout
+            </h2>
+            <span style="font-size: 0.8rem; color: var(--accent-emerald); font-weight: 600;">
+                <i class="ri-shield-check-fill"></i> 256-bit Encrypted
+            </span>
+        </div>
+
+        <div style="padding: 1.75rem;">
+            
+            <!-- 25-Minute Session Expiration Timer Card -->
+            <div id="sessionTimerCard" style="display: flex; align-items: center; justify-content: space-between; background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: var(--radius-md); padding: 0.85rem 1.15rem; margin-bottom: 1.5rem;">
+                <div style="display: flex; align-items: center; gap: 0.6rem;">
+                    <i class="ri-timer-line" id="timerIcon" style="font-size: 1.25rem; color: #FBBF24;"></i>
+                    <div>
+                        <div style="font-size: 0.82rem; font-weight: 700; color: #FBBF24; text-transform: uppercase; letter-spacing: 0.05em;">Payment Session Active</div>
+                        <div style="font-size: 0.75rem; color: var(--text-secondary);">Ticket seat reserved for 25 minutes</div>
+                    </div>
+                </div>
+                <div style="text-align: right;">
+                    <div id="countdownTimer" style="font-family: 'Space Grotesk', monospace; font-size: 1.35rem; font-weight: 800; color: #FBBF24; letter-spacing: 1px;">
+                        25:00
+                    </div>
+                    <div id="timerSubtext" style="font-size: 0.7rem; color: var(--text-muted);">time remaining</div>
+                </div>
+            </div>
+
+            <!-- Session Expired Alert (Hidden initially) -->
+            <div id="sessionExpiredAlert" style="display: none; background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.35); border-radius: var(--radius-md); padding: 1.5rem; text-align: center; margin-bottom: 1.5rem;">
+                <div style="width: 48px; height: 48px; border-radius: 50%; background: rgba(239, 68, 68, 0.2); color: #EF4444; display: flex; align-items: center; justify-content: center; font-size: 1.75rem; margin: 0 auto 0.75rem;">
+                    <i class="ri-alarm-warning-line"></i>
+                </div>
+                <h3 style="font-size: 1.15rem; font-weight: 700; color: #FCA5A5; margin-bottom: 0.4rem;">
+                    Payment Session Timed Out
+                </h3>
+                <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.4; margin-bottom: 1.25rem;">
+                    Your 25-minute checkout window has elapsed. The provisional seat reservation has been released to prevent duplicate billing.
+                </p>
+                <a href="{% url 'events:detail' slug=event.slug %}" class="btn btn-primary" style="width: 100%;">
+                    <i class="ri-refresh-line"></i> Restart Checkout
+                </a>
+            </div>
+
+            <!-- Order Summary -->
+            <div id="orderSummaryBox" style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.25rem; margin-bottom: 1.5rem;">
+                <div style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">Event Selected</div>
+                <div style="font-size: 1.15rem; font-weight: 700; margin-top: 2px;">{{ event.title }}</div>
+                <div style="color: var(--text-secondary); font-size: 0.85rem; margin-top: 4px;">{{ event.location_name }}</div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border-color);">
+                    <span style="font-weight: 600;">Total Amount</span>
+                    <span style="font-family: 'Space Grotesk', sans-serif; font-size: 1.5rem; font-weight: 800; color: var(--accent-cyan);">${{ event.price }}</span>
+                </div>
+            </div>
+
+            <!-- Payment Form -->
+            <form id="paymentForm" method="POST" action="{% url 'payments:process_payment' event_slug=event.slug %}">
+                {% csrf_token %}
+                <input type="hidden" name="razorpay_payment_id" id="rzpPaymentId">
+
+                <div id="paymentOptionsWrapper">
+                    <label class="form-label">Select Payment Provider</label>
+                    <div style="display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1.5rem;">
+                        <label style="display: flex; align-items: center; gap: 0.75rem; padding: 0.85rem 1rem; background: rgba(6, 182, 212, 0.08); border: 1px solid var(--accent-cyan); border-radius: var(--radius-md); cursor: pointer;">
+                            <input type="radio" name="provider" value="razorpay" checked>
+                            <div>
+                                <div style="font-weight: 600; font-size: 0.95rem; color: var(--accent-cyan);"><i class="ri-qr-code-line"></i> Razorpay UPI, Cards & NetBanking</div>
+                                <div style="font-size: 0.78rem; color: var(--text-secondary);">GPay, PhonePe, Paytm, QR, NetBanking (Key: {{ razorpay_key_id }})</div>
+                            </div>
+                        </label>
+
+                        <label style="display: flex; align-items: center; gap: 0.75rem; padding: 0.85rem 1rem; background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-color); border-radius: var(--radius-md); cursor: pointer;">
+                            <input type="radio" name="provider" value="mock">
+                            <div>
+                                <div style="font-weight: 600; font-size: 0.92rem;"><i class="ri-flashlight-line" style="color: var(--accent-amber);"></i> Instant Demo Gateway (Simulator)</div>
+                                <div style="font-size: 0.78rem; color: var(--text-muted);">Simulates immediate webhook authorization & ticket generation</div>
+                            </div>
+                        </label>
+
+                        <label style="display: flex; align-items: center; gap: 0.75rem; padding: 0.85rem 1rem; background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-color); border-radius: var(--radius-md); cursor: pointer;">
+                            <input type="radio" name="provider" value="stripe">
+                            <div>
+                                <div style="font-weight: 600; font-size: 0.92rem;"><i class="ri-bank-card-line"></i> Credit / Debit Card (Stripe)</div>
+                                <div style="font-size: 0.78rem; color: var(--text-muted);">Visa, MasterCard, Amex international cards</div>
+                            </div>
+                        </label>
+                    </div>
+
+                    <button type="button" id="btnPay" onclick="handlePaymentSubmit()" class="btn btn-primary" style="width: 100%; font-size: 1rem; padding: 0.85rem;">
+                        <i class="ri-lock-fill"></i> Pay ${{ event.price }} & Book Pass
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<!-- Official Razorpay Checkout JS -->
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+    // 25-Minute Countdown Timer Logic
+    let remainingSeconds = parseInt("{{ remaining_seconds|default:1500 }}", 10);
+    const countdownEl = document.getElementById('countdownTimer');
+    const timerCard = document.getElementById('sessionTimerCard');
+    const timerIcon = document.getElementById('timerIcon');
+    const sessionExpiredAlert = document.getElementById('sessionExpiredAlert');
+    const paymentOptionsWrapper = document.getElementById('paymentOptionsWrapper');
+    const btnPay = document.getElementById('btnPay');
+
+    function updateTimerDisplay() {
+        if (remainingSeconds <= 0) {
+            // Session Expired
+            countdownEl.textContent = "00:00";
+            countdownEl.style.color = "#EF4444";
+            timerCard.style.background = "rgba(239, 68, 68, 0.1)";
+            timerCard.style.borderColor = "rgba(239, 68, 68, 0.35)";
+            timerIcon.style.color = "#EF4444";
+            
+            // Disable Payment
+            if (paymentOptionsWrapper) paymentOptionsWrapper.style.display = 'none';
+            if (sessionExpiredAlert) sessionExpiredAlert.style.display = 'block';
+            if (btnPay) {
+                btnPay.disabled = true;
+                btnPay.textContent = "Session Expired";
+            }
+            return;
+        }
+
+        const mins = Math.floor(remainingSeconds / 60);
+        const secs = remainingSeconds % 60;
+        countdownEl.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+        // Color coding: Warning when < 5 mins, Danger when < 1 min
+        if (remainingSeconds <= 60) {
+            countdownEl.style.color = "#EF4444";
+            timerIcon.style.color = "#EF4444";
+            timerCard.style.borderColor = "rgba(239, 68, 68, 0.4)";
+        } else if (remainingSeconds <= 300) {
+            countdownEl.style.color = "#F59E0B";
+            timerIcon.style.color = "#F59E0B";
+        }
+
+        remainingSeconds--;
+    }
+
+    // Run immediately and every second
+    updateTimerDisplay();
+    const timerInterval = setInterval(() => {
+        if (remainingSeconds < 0) {
+            clearInterval(timerInterval);
+        } else {
+            updateTimerDisplay();
+        }
+    }, 1000);
+
+    function handlePaymentSubmit() {
+        if (remainingSeconds <= 0) {
+            alert("This payment session has timed out. Please refresh and restart checkout.");
+            return;
+        }
+
+        const form = document.getElementById('paymentForm');
+        const selectedProvider = document.querySelector('input[name="provider"]:checked').value;
+
+        if (selectedProvider === 'razorpay') {
+            const options = {
+                "key": "{{ razorpay_key_id }}",
+                "amount": "{{ amount_paise }}", // in paise
+                "currency": "INR",
+                "name": "AegisEvents",
+                "description": "Admission Pass for {{ event.title|escapejs }}",
+                "image": "https://cdn-icons-png.flaticon.com/512/3135/3135715.png",
+                "prefill": {
+                    "name": "{{ user.get_full_name|default:user.username|escapejs }}",
+                    "email": "{{ user.email|default:'attendee@example.com' }}",
+                    "contact": "9876543210"
+                },
+                "theme": {
+                    "color": "#6366F1"
+                },
+                "handler": function (response) {
+                    // Payment successful from Razorpay Modal
+                    document.getElementById('rzpPaymentId').value = response.razorpay_payment_id;
+                    form.submit();
+                },
+                "modal": {
+                    "ondismiss": function() {
+                        console.log('Razorpay modal dismissed by user');
+                    }
+                }
+            };
+
+            const rzp = new Razorpay(options);
+            rzp.on('payment.failed', function (response){
+                alert("Payment failed: " + response.error.description);
+            });
+            rzp.open();
+        } else {
+            // Instant Mock Simulator or Stripe simulator
+            form.submit();
+        }
+    }
+</script>
+{% endblock %}

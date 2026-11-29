@@ -1,0 +1,280 @@
+{% extends 'base.html' %}
+{% block title %}My Profile - AegisEvents{% endblock %}
+
+{% block content %}
+<div style="max-width: 1050px; margin: 0 auto; padding-bottom: 3rem;">
+    
+    <!-- Profile Header Card -->
+    <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 2rem; margin-bottom: 2rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1.5rem;">
+        <div style="display: flex; align-items: center; gap: 1.5rem;">
+            <div style="width: 72px; height: 72px; border-radius: 50%; 
+                {% if role == 'admin' or user.is_superuser %}background: linear-gradient(135deg, #F59E0B, #EF4444);
+                {% elif role == 'organizer' %}background: linear-gradient(135deg, var(--accent-cyan), var(--primary));
+                {% else %}background: linear-gradient(135deg, #10B981, var(--accent-cyan));{% endif %}
+                display: flex; align-items: center; justify-content: center; font-size: 2.2rem; color: white; box-shadow: 0 4px 20px rgba(0,0,0,0.3);">
+                {% if role == 'admin' or user.is_superuser %}<i class="ri-shield-star-line"></i>
+                {% elif role == 'organizer' %}<i class="ri-user-settings-line"></i>
+                {% else %}<i class="ri-user-smile-line"></i>{% endif %}
+            </div>
+
+            <div>
+                <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+                    <h1 style="font-family: 'Space Grotesk', sans-serif; font-size: 1.85rem; font-weight: 700;">
+                        {{ user.get_full_name|default:user.username }}
+                    </h1>
+                    {% if role == 'admin' or user.is_superuser %}
+                        <span style="background: rgba(245, 158, 11, 0.2); border: 1px solid rgba(245, 158, 11, 0.4); color: #FBBF24; padding: 3px 10px; border-radius: 9999px; font-size: 0.75rem; font-weight: 800; text-transform: uppercase;">
+                            <i class="ri-shield-flash-line"></i> Admin Superuser
+                        </span>
+                    {% elif role == 'organizer' %}
+                        <span style="background: rgba(6, 182, 212, 0.2); border: 1px solid rgba(6, 182, 212, 0.4); color: var(--accent-cyan); padding: 3px 10px; border-radius: 9999px; font-size: 0.75rem; font-weight: 800; text-transform: uppercase;">
+                            <i class="ri-calendar-todo-line"></i> Event Organizer
+                        </span>
+                    {% else %}
+                        <span style="background: rgba(16, 185, 129, 0.2); border: 1px solid rgba(16, 185, 129, 0.4); color: #6EE7B7; padding: 3px 10px; border-radius: 9999px; font-size: 0.75rem; font-weight: 800; text-transform: uppercase;">
+                            <i class="ri-compass-3-line"></i> Participant Hunter
+                        </span>
+                    {% endif %}
+                </div>
+
+                <div style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 6px; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
+                    <span><i class="ri-user-line"></i> @{{ user.username }}</span>
+                    <span>•</span>
+                    <span><i class="ri-mail-line"></i> {{ user.email }}</span>
+                    {% if user.profile.phone %}
+                        <span>•</span>
+                        <span><i class="ri-phone-line"></i> {{ user.profile.phone }}</span>
+                    {% endif %}
+                    {% if user.profile.team_name %}
+                        <span>•</span>
+                        <span style="color: var(--accent-cyan);"><i class="ri-team-line"></i> {{ user.profile.team_name }}</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 0.75rem;">
+            {% if role == 'admin' or user.is_superuser %}
+                <a href="{% url 'events:admin_portal' %}" class="btn btn-secondary btn-sm">
+                    <i class="ri-shield-star-line"></i> Admin Room
+                </a>
+                <a href="/admin/" target="_blank" class="btn btn-outline btn-sm">
+                    <i class="ri-external-link-line"></i> Django Admin
+                </a>
+            {% elif role == 'organizer' %}
+                <a href="{% url 'events:manage_events' %}" class="btn btn-secondary btn-sm">
+                    <i class="ri-dashboard-line"></i> My Events
+                </a>
+                <a href="{% url 'events:create_event' %}" class="btn btn-primary btn-sm">
+                    <i class="ri-add-line"></i> + Create Event
+                </a>
+            {% else %}
+                <a href="{% url 'events:catalog' %}" class="btn btn-primary btn-sm">
+                    <i class="ri-calendar-event-line"></i> Explore Events
+                </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Grid: Edit Form (Left) + Role Activity & Stats (Right) -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+        
+        <!-- Left: Edit Profile Form -->
+        <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 1.75rem;">
+            <h3 style="font-size: 1.2rem; font-weight: 700; margin-bottom: 1.25rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem;">
+                <i class="ri-user-settings-line"></i> Edit Profile Information
+            </h3>
+
+            <form method="POST">
+                {% csrf_token %}
+
+                {% if form.errors %}
+                    <div style="background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: var(--radius-sm); padding: 0.75rem; margin-bottom: 1rem; color: #FCA5A5; font-size: 0.85rem;">
+                        Please check the form fields and correct any errors.
+                    </div>
+                {% endif %}
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                    <div class="form-group">
+                        <label class="form-label">First Name</label>
+                        {{ form.first_name }}
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Last Name</label>
+                        {{ form.last_name }}
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 1rem;">
+                    <label class="form-label">Email Address *</label>
+                    {{ form.email }}
+                    <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 3px;">Used for receiving scannable QR ticket passes.</div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                    <div class="form-group">
+                        <label class="form-label">Phone Number</label>
+                        {{ form.phone }}
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">
+                            {% if role == 'organizer' %}Organization Name{% else %}Team / Squad Name{% endif %}
+                        </label>
+                        {{ form.team_name }}
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 1.5rem;">
+                    <label class="form-label">About / Bio</label>
+                    {{ form.bio }}
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                    <i class="ri-save-line"></i> Save Profile Changes
+                </button>
+            </form>
+        </div>
+
+        <!-- Right: Role Overview & Metrics -->
+        <div>
+            
+            {% if role == 'participant' %}
+                <!-- PARTICIPANT VIEW -->
+                <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 1.75rem; margin-bottom: 1.5rem;">
+                    <h3 style="font-size: 1.2rem; font-weight: 700; margin-bottom: 1rem; color: #6EE7B7;">
+                        <i class="ri-trophy-line"></i> Hunter Stats
+                    </h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1rem; text-align: center;">
+                            <div style="color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase;">Total Hunt Score</div>
+                            <div style="font-size: 1.8rem; font-weight: 800; color: #FBBF24; margin-top: 2px;">{{ user.profile.total_hunt_points }}</div>
+                        </div>
+                        <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1rem; text-align: center;">
+                            <div style="color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase;">Checkpoints Cleared</div>
+                            <div style="font-size: 1.8rem; font-weight: 800; color: #6EE7B7; margin-top: 2px;">{{ total_checkpoints }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 1.75rem;">
+                    <h3 style="font-size: 1.2rem; font-weight: 700; margin-bottom: 1rem;">
+                        <i class="ri-ticket-2-line" style="color: var(--accent-cyan);"></i> My Booked Passes ({{ registrations|length }})
+                    </h3>
+                    {% if registrations %}
+                        <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                            {% for reg in registrations %}
+                                <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 0.75rem 1rem; display: flex; justify-content: space-between; align-items: center;">
+                                    <div>
+                                        <div style="font-weight: 700; font-size: 0.92rem;">{{ reg.event.title }}</div>
+                                        <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">
+                                            Pass: <code style="color: var(--accent-cyan);">{{ reg.ticket_code }}</code>
+                                        </div>
+                                    </div>
+                                    <a href="{% url 'events:ticket' ticket_code=reg.ticket_code %}" class="btn btn-outline btn-sm">
+                                        <i class="ri-qr-code-line"></i> View
+                                    </a>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p style="font-size: 0.85rem; color: var(--text-muted);">You have not registered for any events yet.</p>
+                    {% endif %}
+                </div>
+
+            {% elif role == 'organizer' %}
+                <!-- ORGANIZER VIEW -->
+                <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 1.75rem; margin-bottom: 1.5rem;">
+                    <h3 style="font-size: 1.2rem; font-weight: 700; margin-bottom: 1rem; color: var(--accent-cyan);">
+                        <i class="ri-bar-chart-2-line"></i> Organizer Impact
+                    </h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1rem; text-align: center;">
+                            <div style="color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase;">Hosted Events</div>
+                            <div style="font-size: 1.8rem; font-weight: 800; color: var(--accent-cyan); margin-top: 2px;">{{ total_hosted }}</div>
+                        </div>
+                        <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1rem; text-align: center;">
+                            <div style="color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase;">Total Attendees</div>
+                            <div style="font-size: 1.8rem; font-weight: 800; color: #6EE7B7; margin-top: 2px;">{{ total_attendees }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 1.75rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                        <h3 style="font-size: 1.2rem; font-weight: 700;">
+                            <i class="ri-calendar-line"></i> My Events
+                        </h3>
+                        <a href="{% url 'events:manage_events' %}" style="font-size: 0.8rem; color: var(--accent-cyan); text-decoration: none;">View All →</a>
+                    </div>
+                    {% if hosted_events %}
+                        <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                            {% for ev in hosted_events|slice:":4" %}
+                                <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 0.75rem 1rem; display: flex; justify-content: space-between; align-items: center;">
+                                    <div>
+                                        <div style="font-weight: 700; font-size: 0.92rem;">{{ ev.title }}</div>
+                                        <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">
+                                            {{ ev.get_category_display }} • {% if ev.is_paid %}${{ ev.price }}{% else %}FREE{% endif %}
+                                        </div>
+                                    </div>
+                                    <div style="display: flex; gap: 0.4rem;">
+                                        <a href="{% url 'events:edit_event' slug=ev.slug %}" class="btn btn-outline btn-sm">Edit</a>
+                                        <a href="{% url 'events:event_attendees' slug=ev.slug %}" class="btn btn-secondary btn-sm">Roster</a>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p style="font-size: 0.85rem; color: var(--text-muted);">No events created yet.</p>
+                        <a href="{% url 'events:create_event' %}" class="btn btn-primary btn-sm" style="margin-top: 0.5rem;">+ Create Event</a>
+                    {% endif %}
+                </div>
+
+            {% elif role == 'admin' or user.is_superuser %}
+                <!-- ADMIN VIEW -->
+                <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 1.75rem; margin-bottom: 1.5rem;">
+                    <h3 style="font-size: 1.2rem; font-weight: 700; margin-bottom: 1rem; color: #FBBF24;">
+                        <i class="ri-shield-star-line"></i> Superuser Privileges
+                    </h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.75rem;">
+                        <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 0.75rem; text-align: center;">
+                            <div style="color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase;">Users</div>
+                            <div style="font-size: 1.5rem; font-weight: 800; color: #FBBF24; margin-top: 2px;">{{ total_users }}</div>
+                        </div>
+                        <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 0.75rem; text-align: center;">
+                            <div style="color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase;">Events</div>
+                            <div style="font-size: 1.5rem; font-weight: 800; color: var(--accent-cyan); margin-top: 2px;">{{ total_events }}</div>
+                        </div>
+                        <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 0.75rem; text-align: center;">
+                            <div style="color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase;">Passes</div>
+                            <div style="font-size: 1.5rem; font-weight: 800; color: #6EE7B7; margin-top: 2px;">{{ total_registrations }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 1.75rem;">
+                    <h3 style="font-size: 1.2rem; font-weight: 700; margin-bottom: 1rem;">
+                        <i class="ri-terminal-box-line"></i> Master Administration Links
+                    </h3>
+                    <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                        <a href="{% url 'events:admin_portal' %}" class="btn btn-secondary" style="justify-content: flex-start;">
+                            <i class="ri-dashboard-3-line"></i> Superuser Control Room
+                        </a>
+                        <a href="{% url 'events:manage_events' %}" class="btn btn-outline" style="justify-content: flex-start;">
+                            <i class="ri-calendar-event-line"></i> Manage All Platform Events
+                        </a>
+                        <a href="{% url 'events:checkin_scanner' %}" class="btn btn-outline" style="justify-content: flex-start;">
+                            <i class="ri-qr-scan-2-line"></i> Gate Admission Scanner
+                        </a>
+                        <a href="/admin/" target="_blank" class="btn btn-primary" style="background: #F59E0B; border-color: #F59E0B; color: #111827; font-weight: 700; justify-content: flex-start;">
+                            <i class="ri-external-link-line"></i> Open Django Admin Console
+                        </a>
+                    </div>
+                </div>
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

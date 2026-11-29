@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+{% block title %}Attendees: {{ event.title }} - AegisEvents{% endblock %}
+
+{% block content %}
+<div style="max-width: 1050px; margin: 0 auto; padding-bottom: 3rem;">
+    
+    <!-- Header -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+        <div>
+            <a href="{% url 'events:manage_events' %}" style="color: var(--text-secondary); text-decoration: none; font-size: 0.88rem; display: inline-flex; align-items: center; gap: 0.4rem; margin-bottom: 0.5rem;">
+                <i class="ri-arrow-left-line"></i> Back to Events Management
+            </a>
+            <h1 style="font-family: 'Space Grotesk', sans-serif; font-size: 2rem; font-weight: 700;">
+                <i class="ri-group-line" style="color: var(--primary);"></i> Event Attendees
+            </h1>
+            <p style="color: var(--text-secondary); font-size: 0.92rem; margin-top: 4px;">
+                Participant roster for <strong style="color: var(--text-primary);">{{ event.title }}</strong> (Category: {{ event.get_category_display }})
+            </p>
+        </div>
+
+        <div style="display: flex; gap: 0.75rem;">
+            <a href="{% url 'events:checkin_scanner' %}" class="btn btn-primary btn-sm">
+                <i class="ri-qr-scan-2-line"></i> Gate Scanner
+            </a>
+            <a href="{% url 'events:edit_event' slug=event.slug %}" class="btn btn-outline btn-sm">
+                <i class="ri-edit-line"></i> Edit Event
+            </a>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
+        <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.25rem;">
+            <div style="color: var(--text-muted); font-size: 0.78rem; text-transform: uppercase;">Total Registrations</div>
+            <div style="font-size: 1.75rem; font-weight: 700; margin-top: 4px; color: var(--text-primary);">
+                {{ total_registered }}
+            </div>
+            <div style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 2px;">
+                Capacity: {{ event.capacity }}
+            </div>
+        </div>
+
+        <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.25rem;">
+            <div style="color: var(--text-muted); font-size: 0.78rem; text-transform: uppercase;">Checked In at Gate</div>
+            <div style="font-size: 1.75rem; font-weight: 700; margin-top: 4px; color: #6EE7B7;">
+                {{ checked_in_count }}
+            </div>
+            <div style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 2px;">
+                {% if total_registered > 0 %}
+                    Verified via QR scanner
+                {% else %}
+                    No attendees yet
+                {% endif %}
+            </div>
+        </div>
+
+        <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.25rem;">
+            <div style="color: var(--text-muted); font-size: 0.78rem; text-transform: uppercase;">Ticket Price</div>
+            <div style="font-size: 1.75rem; font-weight: 700; margin-top: 4px; color: var(--accent-cyan);">
+                {% if event.is_paid %}${{ event.price }}{% else %}FREE{% endif %}
+            </div>
+            <div style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 2px;">
+                Configured by Organizer
+            </div>
+        </div>
+    </div>
+
+    <!-- Attendees Table -->
+    <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); overflow: hidden;">
+        <div style="padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
+            <h3 style="font-size: 1.1rem; font-weight: 700;">
+                <i class="ri-user-follow-line"></i> Registered Participants
+            </h3>
+            <span style="font-size: 0.85rem; color: var(--text-muted);">
+                {{ registrations|length }} participant{{ registrations|length|pluralize }}
+            </span>
+        </div>
+
+        {% if registrations %}
+            <div style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem;">
+                    <thead>
+                        <tr style="background: rgba(255, 255, 255, 0.02); border-bottom: 1px solid var(--border-color); color: var(--text-muted); font-size: 0.78rem; text-transform: uppercase;">
+                            <th style="padding: 1rem 1.5rem;">Participant</th>
+                            <th style="padding: 1rem 1rem;">Ticket Code</th>
+                            <th style="padding: 1rem 1rem;">Payment Status</th>
+                            <th style="padding: 1rem 1rem;">Gate Check-In</th>
+                            <th style="padding: 1rem 1rem;">Registered On</th>
+                            <th style="padding: 1rem 1.5rem; text-align: right;">Pass</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for reg in registrations %}
+                            <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.04);">
+                                <td style="padding: 1rem 1.5rem;">
+                                    <div style="font-weight: 700; color: var(--text-primary);">
+                                        {{ reg.user.get_full_name|default:reg.user.username }}
+                                    </div>
+                                    <div style="font-size: 0.8rem; color: var(--text-muted);">
+                                        {{ reg.user.email }}
+                                    </div>
+                                    {% if reg.user.profile.team_name %}
+                                        <div style="font-size: 0.75rem; color: var(--accent-cyan); margin-top: 2px;">
+                                            Team: {{ reg.user.profile.team_name }}
+                                        </div>
+                                    {% endif %}
+                                </td>
+
+                                <td style="padding: 1rem 1rem;">
+                                    <code style="background: rgba(255, 255, 255, 0.06); padding: 3px 8px; border-radius: 4px; font-family: monospace; font-size: 0.85rem; color: #93C5FD;">
+                                        {{ reg.ticket_code }}
+                                    </code>
+                                </td>
+
+                                <td style="padding: 1rem 1rem;">
+                                    {% if reg.payment_status == 'confirmed' %}
+                                        <span style="background: rgba(16, 185, 129, 0.15); color: #6EE7B7; padding: 2px 8px; border-radius: 4px; font-size: 0.78rem; font-weight: 600;">
+                                            Confirmed
+                                        </span>
+                                    {% else %}
+                                        <span style="background: rgba(239, 68, 68, 0.15); color: #FCA5A5; padding: 2px 8px; border-radius: 4px; font-size: 0.78rem; font-weight: 600;">
+                                            {{ reg.payment_status|title }}
+                                        </span>
+                                    {% endif %}
+                                </td>
+
+                                <td style="padding: 1rem 1rem;">
+                                    {% if reg.is_checked_in %}
+                                        <span style="color: #6EE7B7; font-size: 0.82rem; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">
+                                            <i class="ri-checkbox-circle-fill"></i> Checked In
+                                        </span>
+                                        <div style="font-size: 0.72rem; color: var(--text-muted);">
+                                            {{ reg.checked_in_at|date:"h:i A" }}
+                                        </div>
+                                    {% else %}
+                                        <span style="color: var(--text-muted); font-size: 0.82rem;">
+                                            Pending
+                                        </span>
+                                    {% endif %}
+                                </td>
+
+                                <td style="padding: 1rem 1rem; font-size: 0.85rem; color: var(--text-secondary);">
+                                    {{ reg.registered_at|date:"M d, Y • h:i A" }}
+                                </td>
+
+                                <td style="padding: 1rem 1.5rem; text-align: right;">
+                                    <a href="{% url 'events:ticket' ticket_code=reg.ticket_code %}" class="btn btn-outline btn-sm">
+                                        <i class="ri-qr-code-line"></i> View
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div style="padding: 3rem; text-align: center; color: var(--text-muted);">
+                <i class="ri-user-unfollow-line" style="font-size: 2.5rem; display: block; margin-bottom: 0.75rem; color: var(--border-color);"></i>
+                <div style="font-size: 1rem; font-weight: 600; color: var(--text-primary); margin-bottom: 0.25rem;">No Registrations Yet</div>
+                <p style="font-size: 0.85rem;">Participants haven't registered for this event yet.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

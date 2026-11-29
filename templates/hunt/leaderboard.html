@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% block title %}Live Leaderboard - {{ hunt.title }}{% endblock %}
+
+{% block content %}
+<div style="max-width: 900px; margin: 0 auto;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+        <div>
+            <a href="{% url 'hunt:dashboard' hunt_id=hunt.id %}" style="display: inline-flex; align-items: center; gap: 0.4rem; color: var(--text-muted); font-size: 0.88rem; margin-bottom: 0.4rem;">
+                <i class="ri-arrow-left-line"></i> Back to Active Hunt
+            </a>
+            <h1 style="font-family: 'Space Grotesk', sans-serif; font-size: 2.2rem; font-weight: 700;">
+                <i class="ri-trophy-fill" style="color: var(--accent-amber);"></i> Hunt Leaderboard
+            </h1>
+            <p style="color: var(--text-secondary); font-size: 0.95rem;">
+                Real-time competitive standings for <strong>{{ hunt.title }}</strong>
+            </p>
+        </div>
+
+        <div style="display: flex; gap: 0.75rem; align-items: center;">
+            <span style="display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.82rem; color: var(--accent-emerald);">
+                <span style="width: 8px; height: 8px; background: var(--accent-emerald); border-radius: 50%; display: inline-block; animation: pulse 1.5s infinite;"></span>
+                Live Sync
+            </span>
+            <button onclick="window.location.reload()" class="btn btn-outline btn-sm">
+                <i class="ri-refresh-line"></i> Refresh
+            </button>
+        </div>
+    </div>
+
+    <!-- Leaderboard Table Card -->
+    <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-soft);">
+        <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.95rem;">
+            <thead>
+                <tr style="background: rgba(255, 255, 255, 0.03); border-bottom: 1px solid var(--border-color); color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.8px;">
+                    <th style="padding: 1rem 1.5rem; width: 80px;">Rank</th>
+                    <th style="padding: 1rem 1.5rem;">Hunter / Team</th>
+                    <th style="padding: 1rem 1.5rem; text-align: center;">Checkpoints</th>
+                    <th style="padding: 1rem 1.5rem; text-align: right;">Total Score</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for score in scores %}
+                    <tr style="border-bottom: 1px solid var(--border-color); transition: background 0.2s ease; {% if score.user == user %}background: rgba(99, 102, 241, 0.12);{% endif %}">
+                        <td style="padding: 1.25rem 1.5rem; font-family: 'Space Grotesk', sans-serif; font-weight: 700;">
+                            {% if forloop.counter == 1 %}
+                                <span style="background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.4); color: #FBBF24; padding: 4px 10px; border-radius: 9999px; font-size: 0.82rem; font-weight: 800; display: inline-flex; align-items: center; gap: 4px;"><i class="ri-medal-fill"></i> 1st</span>
+                            {% elif forloop.counter == 2 %}
+                                <span style="background: rgba(148, 163, 184, 0.15); border: 1px solid rgba(148, 163, 184, 0.4); color: #CBD5E1; padding: 4px 10px; border-radius: 9999px; font-size: 0.82rem; font-weight: 800; display: inline-flex; align-items: center; gap: 4px;"><i class="ri-medal-fill"></i> 2nd</span>
+                            {% elif forloop.counter == 3 %}
+                                <span style="background: rgba(217, 119, 6, 0.15); border: 1px solid rgba(217, 119, 6, 0.4); color: #F59E0B; padding: 4px 10px; border-radius: 9999px; font-size: 0.82rem; font-weight: 800; display: inline-flex; align-items: center; gap: 4px;"><i class="ri-medal-fill"></i> 3rd</span>
+                            {% else %}
+                                <span style="color: var(--text-muted); font-size: 0.85rem;">#{{ forloop.counter }}</span>
+                            {% endif %}
+                        </td>
+                        <td style="padding: 1.25rem 1.5rem;">
+                            <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                <div style="width: 36px; height: 36px; background: rgba(255, 255, 255, 0.08); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--accent-cyan);">
+                                    {{ score.user.username|slice:":1"|upper }}
+                                </div>
+                                <div>
+                                    <div style="font-weight: 600;">
+                                        {{ score.user.get_full_name|default:score.user.username }}
+                                        {% if score.user == user %}<span style="color: var(--accent-cyan); font-size: 0.78rem;">(You)</span>{% endif %}
+                                    </div>
+                                    {% if score.user.profile.team_name %}
+                                        <div style="font-size: 0.78rem; color: var(--text-muted);"><i class="ri-team-line"></i> Team {{ score.user.profile.team_name }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </td>
+                        <td style="padding: 1.25rem 1.5rem; text-align: center; font-weight: 600;">
+                            <span style="background: rgba(255, 255, 255, 0.06); padding: 4px 10px; border-radius: var(--radius-full); font-size: 0.85rem;">
+                                {{ score.checkpoints_completed }} / {{ hunt.total_checkpoints }}
+                            </span>
+                        </td>
+                        <td style="padding: 1.25rem 1.5rem; text-align: right; font-family: 'Space Grotesk', sans-serif; font-weight: 800; font-size: 1.25rem; color: var(--accent-amber);">
+                            {{ score.total_score }} <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 500;">PTS</span>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="4" style="text-align: center; padding: 3rem; color: var(--text-muted);">
+                            <i class="ri-trophy-line" style="font-size: 2.5rem;"></i>
+                            <p style="margin-top: 0.5rem;">No scores logged yet. Be the first to clear a clue!</p>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
