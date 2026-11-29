@@ -67,7 +67,10 @@ WSGI_APPLICATION = 'core.wsgi.application'
 # 1. Supabase Cloud (PostgreSQL) via DATABASE_URL
 # 2. Local MySQL Server via PyMySQL
 # 3. SQLite Local Fallback
-DATABASE_URL = os.environ.get('DATABASE_URL', '')
+DATABASE_URL = os.environ.get(
+    'DATABASE_URL',
+    'postgresql://postgres.gzfelqexefmyentqujej:EventHunt%402026@aws-1-ap-northeast-1.pooler.supabase.com:5432/postgres'
+)
 USE_MYSQL = os.environ.get('USE_MYSQL', 'False').lower() in ('1', 'true', 'yes')
 
 if DATABASE_URL:
