@@ -1,11 +1,18 @@
-# AegisEvents — Smart Event Platform & Geofenced Treasure Hunt
+# Smart-Treasure-Hunt-and-Event-Platform
 
 [![Python](https://img.shields.io/badge/Python-3.13-blue.svg)](https://python.org)
 [![Django](https://img.shields.io/badge/Django-6.1-green.svg)](https://djangoproject.com)
 [![PostgreSQL](https://img.shields.io/badge/Database-Supabase%20PostgreSQL%2017-336791.svg)](https://supabase.com)
 [![License](https://img.shields.io/badge/License-MIT-purple.svg)](LICENSE)
 
-A unified event management, ticketing, and interactive GPS-geofenced treasure hunt platform built with Django, modern glassmorphic responsive UI, Razorpay integration, and automated QR ticket dispatching via Gmail SMTP.
+An advanced, cloud-native event management, ticketing, and interactive GPS-geofenced treasure hunt platform built with Python 3.13, Django 6.1, Supabase Cloud (PostgreSQL 17), Apple-inspired glassmorphism UI, Razorpay payment gateway, and automated QR ticket dispatching via Gmail SMTP.
+
+---
+
+## Final Year Project Highlights
+
+- **Project Title:** Smart-Treasure-Hunt-and-Event-Platform: Cloud-Native Event Management and Autonomous Geofenced Treasure Hunt Engine
+- **Core Domain:** Full-Stack Web Architecture, Spatial Computing & Geofencing, Cryptographic Verification, Role-Based Access Control (RBAC).
 
 ---
 
@@ -63,8 +70,8 @@ event_treasure_hunt/
 
 ### 1. Clone the Repository
 ```bash
-git clone https://github.com/Jainamsheth06/event_treasure_hunt.git
-cd event_treasure_hunt
+git clone https://github.com/Jainamsheth06/Smart-Treasure-Hunt-and-Event-Platform.git
+cd Smart-Treasure-Hunt-and-Event-Platform
 ```
 
 ### 2. Set Up Virtual Environment & Dependencies
