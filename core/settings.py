@@ -97,10 +97,15 @@ elif USE_MYSQL:
         }
     }
 else:
+    # If running on Vercel/serverless, fallback to /tmp to avoid read-only filesystem crash
+    if os.environ.get('VERCEL'):
+        db_path = '/tmp/db.sqlite3'
+    else:
+        db_path = BASE_DIR / 'db.sqlite3'
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.sqlite3',
-            'NAME': BASE_DIR / 'db.sqlite3',
+            'NAME': db_path,
         }
     }
 
